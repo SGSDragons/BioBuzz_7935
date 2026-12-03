@@ -27,7 +27,7 @@ class DriverCommands(val gamepad: Gamepad, val follower: Follower) {
         when {
             gamepad.aWasPressed() -> snapXY(FieldPoints.nearFlower)
             gamepad.yWasPressed() -> snapWall()
-            gamepad.rightBumperWasPressed() -> snapHeading()
+            gamepad.rightBumperWasReleased() -> snapHeading()
 
             gamepad.dpadUpWasPressed() -> follower.setHeading(0.0)
             gamepad.dpadDownWasPressed() -> follower.setHeading(Math.toRadians(180.0))

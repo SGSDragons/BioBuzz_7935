@@ -3,17 +3,24 @@ package org.firstinspires.ftc.teamcode.subsystem
 import com.acmerobotics.dashboard.config.Config
 import com.pedropathing.follower.Follower
 import com.pedropathing.localization.Localizer
+import com.pedropathing.math.Vector2D
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D
+import org.firstinspires.ftc.teamcode.subsystem.TargetSpeed
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.utils.Vector3
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 @Config
 object TargetSpeed {
     @JvmField var overrideSpeed = false
-    @JvmField var speed = -1500.0
+    @JvmField var speed: Double = -1350.0
+    @JvmField var speedBias: Double = -80.0
 }
 
 class Targeter(follower: Follower, private val isRed: Boolean) {
@@ -28,8 +35,11 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
     private val targets: MutableList<Target> = ArrayList()
     private var currentIndex = 0
 
+    // The turret is 2.75 inches from the center of the robot
     private val turretVector3: Vector3
-        get() = Vector3(localizer.pose().x(), localizer.pose().y(), 11.0)
+        get() = Vector3(localizer.pose().x() + -2.75*sin(localizer.pose().heading()),
+                        localizer.pose().y() + -2.75*cos(localizer.pose().heading()),
+                        11.0)
 
     private val velocityLookupTable: List<List<Double>> =
         listOf(
@@ -79,7 +89,7 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         if (TargetSpeed.overrideSpeed) {
             return TargetSpeed.speed
         } else {
-            return getVelocityFromXY(localizer.pose().x(), localizer.pose().y())
+            return getVelocityFromXY(localizer.pose().x(), localizer.pose().y()) + -TargetSpeed.speedBias
         }
     }
 
