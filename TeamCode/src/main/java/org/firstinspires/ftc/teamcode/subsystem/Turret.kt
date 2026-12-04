@@ -5,6 +5,13 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 
+@Config
+object TurretConfig {
+    @JvmField var minAngle: Double = -290.0
+    @JvmField var maxAngle: Double = -60.0
+    @JvmField var bias: Double = 0.0
+}
+
 class Turret(hardwareMap: HardwareMap) {
     val servos: List<Servo> = listOf(
         hardwareMap.get(Servo::class.java, "mini")
@@ -16,22 +23,15 @@ class Turret(hardwareMap: HardwareMap) {
         setAngle(180.0)
     }
 
-    @Config
-    companion object {
-        @JvmField var minAngle: Double = -290.0
-        @JvmField var maxAngle: Double = -60.0
-        @JvmField var bias: Double = 0.0
-    }
-
     fun setAngle(setAngle: Double) {
         var angle = setAngle
-        angle += bias
+        angle += TurretConfig.bias
         while (angle > 0) {
             angle -= 360
         }
 
-        val minAngle = minAngle
-        val maxAngle = maxAngle
+        val minAngle = TurretConfig.minAngle
+        val maxAngle = TurretConfig.maxAngle
 
         // Ignore it if it's too out of bounds.
         if (angle < minAngle - 15.0 || angle > maxAngle + 15.0) {
