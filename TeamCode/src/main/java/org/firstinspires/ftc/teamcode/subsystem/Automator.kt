@@ -21,11 +21,20 @@ import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
 fun Command.forTime(ms: Int): Command = race(this, waitMs(ms.toDouble()))
 private var activeAutomator: Automator? = null
 fun Command.run() {
-    if (activeAutomator == null) {
-        Telemetry.put("automator/nullError") { "Attempt to run .run() without automator initialized!" }
-        return
+    activeAutomator?.scheduleWrapper(this)
+}
+
+class Branch(
+    val path: Command,
+    val requirements: List<() -> Boolean> = emptyList(),
+    val restrictions: List<() -> Boolean> = emptyList()
+) {
+    fun evaluate(): Boolean {
+        val allRequirementsMet = requirements.all { it() }
+        val anyRestrictionHit = restrictions.any { it() }
+
+        return allRequirementsMet && !anyRestrictionHit
     }
-    activeAutomator!!.scheduleWrapper(this)
 }
 
 class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolean) {
@@ -35,9 +44,9 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
     val targeter: Targeter = Targeter(follower, isRed)
     val flywheel: Flywheel = Flywheel(hardwareMap)
     val turret: Turret = Turret(hardwareMap)
-    val feederMotor: DcMotor = hardwareMap.get(DcMotor::class.java, "feeder").also { it.direction = DcMotorSimple.Direction.REVERSE }
-    val intakeMotor: DcMotor = hardwareMap.get(DcMotor::class.java, "intake")
+    val intakeFeeder: IntakeFeeder = IntakeFeeder(hardwareMap)
     val ramp: Ramp = Ramp(hardwareMap)
+    val camera: Camera = Camera(hardwareMap, isRed)
 
     //endregion
 
@@ -60,34 +69,26 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         }
     ).forTime(5000)
 
-    val feedPulseRate = 100;
     fun runFlywheel(): Command {
-        var startTime = -1L
-
         return newCommand(
-            start = {
-                startTime = System.currentTimeMillis()
-                intakeMotor.power = 1.0
-            },
             loop = {
                 flywheel.run(targeter.flywheelSpeed)
-
-                // Pulse the intake 1/3 of the time to give the flywheel time to recover
-                val elapsed = System.currentTimeMillis() - startTime
-                feederMotor.power = if ((elapsed / feedPulseRate) % 3 == 2L) 0.9 else 0.0
+                intakeFeeder.feedShooter()
             },
             end = {
                 flywheel.stop()
-                intakeMotor.power = 0.0
-                feederMotor.power = 0.0
+                intakeFeeder.setPowers(0.0, 0.0)
             },
             endCondition = { false }
         )
     }
 
-    val startIntake: Command = instantCommand { intakeMotor.power = 1.0 }
+    val isHiveUp: Boolean
+        get() = camera.isHiveUp(follower.pose().y())
 
-    val stopIntake: Command = instantCommand { intakeMotor.power = 0.0 }
+    val startIntake: Command = instantCommand { intakeFeeder.setPowers(1.0) }
+
+    val stopIntake: Command = instantCommand { intakeFeeder.setPowers(0.0) }
 
     val lowerRamp: Command = instantCommand { ramp.lower() }
 
@@ -163,6 +164,10 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
             .setExecute { loop() }
             .setDone { endCondition() }
             .setEnd { end() }
+    }
+
+    fun branch(vararg branches: Branch, elsePath: Command): Command {
+        return branches.firstOrNull { it.evaluate() }?.path ?: elsePath
     }
 
     fun update() {

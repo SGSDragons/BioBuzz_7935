@@ -13,7 +13,7 @@ import kotlin.math.min
 @Config
 object TargetSpeed {
     @JvmField var overrideSpeed = false
-    @JvmField var speed = -1500.0
+    @JvmField var speed = 1500.0
 }
 
 class Targeter(follower: Follower, private val isRed: Boolean) {
@@ -72,14 +72,14 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         val top = v00 + (v10 - v00) * dx
         val bottom = v01 + (v11 - v01) * dx
 
-        return -(top + (bottom - top) * dy)
+        return (top + (bottom - top) * dy)
     }
 
     val flywheelSpeed: Double get() {
-        if (TargetSpeed.overrideSpeed) {
-            return TargetSpeed.speed
+        return if (TargetSpeed.overrideSpeed) {
+            TargetSpeed.speed
         } else {
-            return getVelocityFromXY(localizer.pose().x(), localizer.pose().y())
+            getVelocityFromXY(localizer.pose().x(), localizer.pose().y())
         }
     }
 

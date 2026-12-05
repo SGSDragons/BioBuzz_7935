@@ -20,7 +20,7 @@ class IntakeFeeder(hardwareMap: HardwareMap) {
         feederMotor.direction = DcMotorSimple.Direction.REVERSE
     }
 
-    fun setPowers(intake: Double, feeder: Double) {
+    fun setPowers(intake: Double = intakeMotor.power, feeder: Double = feederMotor.power) {
         startTime = -1.0
         intakeMotor.power = intake
         feederMotor.power = feeder
@@ -51,7 +51,7 @@ class IntakeFeeder(hardwareMap: HardwareMap) {
     companion object {
         @JvmField var intakePower: Double = 1.0
         @JvmField var feederPower: Double = 1.0
-        @JvmField var pulseTime = 100;
+        @JvmField var pulseTime = 25;
         @JvmField var pulseRate = 5.0;
     }
 }
