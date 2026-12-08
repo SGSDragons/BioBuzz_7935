@@ -173,6 +173,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
     fun update() {
         follower.update()
         ramp.update()
+        camera.update()
         Scheduler.execute()
         turret.setAngle(targeter.aimValue)
         flywheel.update()

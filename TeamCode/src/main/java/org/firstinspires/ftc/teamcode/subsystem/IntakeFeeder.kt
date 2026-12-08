@@ -19,7 +19,7 @@ class IntakeFeeder(hardwareMap: HardwareMap) {
         feederMotor.direction = DcMotorSimple.Direction.REVERSE
     }
 
-    fun setPowers(intake: Double, feeder: Double) {
+    fun setPowers(intake: Double = intakeMotor.power, feeder: Double = feederMotor.power) {
         intakeMotor.power = intake
         feederMotor.power = feeder
     }

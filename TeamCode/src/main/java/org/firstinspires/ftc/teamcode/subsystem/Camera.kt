@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 
 class Camera(hardwareMap: HardwareMap, val isRed: Boolean) {
-    val camera: Limelight3A = hardwareMap.get(Limelight3A::class.java, "limelight").also {
+    val camera: Limelight3A = hardwareMap.get(Limelight3A::class.java, "Limelight Camera").also {
         it.pipelineSwitch(0)
         it.start()
     }
