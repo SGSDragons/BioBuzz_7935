@@ -43,6 +43,11 @@ class Flywheel(hardwareMap: HardwareMap) {
         }
     }
 
+    fun idle() {
+        leftMotor.power = idlePower
+        rightMotor.power = idlePower
+    }
+
     fun atTargetSpeed(): Boolean {
         val error = targetSpeed - velocity
         return -10.0 <= error && error < 25.0
@@ -76,5 +81,6 @@ class Flywheel(hardwareMap: HardwareMap) {
         @JvmField var kD: Double = 0.0
         @JvmField var LEFT_FORWARD: Boolean = true
         @JvmField var RIGHT_FORWARD: Boolean = true
+        @JvmField var idlePower: Double = 0.5
     }
 }

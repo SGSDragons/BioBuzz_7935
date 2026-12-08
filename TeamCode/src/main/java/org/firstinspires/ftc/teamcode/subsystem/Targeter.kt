@@ -3,6 +3,12 @@ package org.firstinspires.ftc.teamcode.subsystem
 import com.acmerobotics.dashboard.config.Config
 import com.pedropathing.follower.Follower
 import com.pedropathing.localization.Localizer
+import com.pedropathing.math.Pose
+import com.pedropathing.math.Vector2D
+import com.pedropathing.math.Velocity
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D
+import org.firstinspires.ftc.teamcode.subsystem.TargetSpeed
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.utils.Vector3
 import kotlin.math.atan2
@@ -30,8 +36,8 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
 
     // The turret is 2.75 inches from the center of the robot
     private val turretVector3: Vector3
-        get() = Vector3(localizer.pose().x() + -2.75*sin(localizer.pose().heading()),
-                        localizer.pose().y() + -2.75*cos(localizer.pose().heading()),
+        get() = Vector3(localizer.pose().x() + -2.75* Math.sin(localizer.pose().heading()),
+                        localizer.pose().y() + -2.75*Math.cos(localizer.pose().heading()),
                         11.0)
 
     private val velocityLookupTable: List<List<Double>> =
@@ -43,6 +49,17 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Low velocity
             listOf(1600.0, 1500.0, 1380.0, 1400.0, 1380.0, 1500.0, 1600.0), // 1
             listOf(1625.0, 1550.0, 1480.0, 1420.0, 1480.0, 1550.0, 1625.0), // 0
+        )
+
+    private val tofLookupTable: List<List<Double>> =
+        listOf(
+            //   -1      0      1       2       3       4      5
+            listOf(0.7, 0.65, 0.6, 0.65, 0.7, 0.8, 0.9), // 0
+            listOf(0.7, 0.6, 0.55, 0.6, 0.7, 0.7, 0.9), // 1
+            listOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), // 2 Always low velocity, cant see hive
+            listOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), // 2 Low velocity
+            listOf(0.7, 0.6, 0.55, 0.6, 0.7, 0.7, 0.9), // 1
+            listOf(0.7, 0.65, 0.6, 0.65, 0.7, 0.8, 0.9), // 0
         )
 
     private fun getVelocityFromXY(x: Double, y: Double): Double {
@@ -90,11 +107,62 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         return result
     }
 
+    private fun getTofFromXY(x: Double, y: Double): Double {
+        val tileSize = 140.0 / 6.0
+        val halfTile = tileSize / 2.0
+
+        // Red uses columns 0..5 (indices 0..5)
+        // Blue shifts +1 to use columns 1..6 (indices 1..6)
+        val colOffset = if (isRed) 1.0 else 0.0
+        val minCol = if (isRed) 1 else 0
+        val maxCol = if (isRed) 5 else 4
+
+        val gridX = ((x - halfTile) / tileSize) + colOffset
+        val gridY = (y - halfTile) / tileSize
+
+        val x0 = gridX.toInt().coerceIn(minCol, maxCol)
+        val y0 = gridY.toInt().coerceIn(0, 4)
+
+        val x1 = x0 + 1
+        val y1 = y0 + 1
+
+        val dx = (gridX - x0).coerceIn(0.0, 1.0)
+        val dy = (gridY - y0).coerceIn(0.0, 1.0)
+
+        val v00 = tofLookupTable[y0][x0]
+        val v10 = tofLookupTable[y0][x1]
+        val v01 = tofLookupTable[y1][x0]
+        val v11 = tofLookupTable[y1][x1]
+
+        val top = v00 + (v10 - v00) * dx
+        val bottom = v01 + (v11 - v01) * dx
+
+        return -(top + (bottom - top) * dy)
+    }
+
+    private fun velocityAdjustedPose(pose: Pose, velocity: Velocity): Pose {
+        var predictedX = pose.x()
+        var predictedY = pose.y()
+
+        // Basing the adjusting aiming off the initial velocity and tof slightly off because the tof changes while the robot is in motion
+        // Repeating the process a few times should get it close enough
+        repeat(3) {
+            val tof = -getTofFromXY(predictedX, predictedY)
+
+            predictedX = pose.x() + velocity.vx * tof
+            predictedY = pose.y() + velocity.vy * tof
+        }
+
+        return Pose(predictedX, predictedY, pose.heading())
+    }
+
     val flywheelSpeed: Double get() {
         return if (TargetSpeed.overrideSpeed) {
             TargetSpeed.speed
         } else {
-            return getVelocityFromXY(localizer.pose().x(), localizer.pose().y()) + -TargetSpeed.speedBias
+//           return getVelocityFromXY(localizer.pose().x(), localizer.pose().y()) + -TargetSpeed.speedBias
+            val adjustedPose = velocityAdjustedPose(turretVector3.getAsPose(), localizer.velocity())
+            getVelocityFromXY(adjustedPose.x(), adjustedPose.y())
         }
     }
 
@@ -141,7 +209,8 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
     val aimValue: Double
         // 0-1 turret position for the turret aimer./
         get() {
-            val p = localizer.pose()
+//            val p = localizer.pose()
+            val p = velocityAdjustedPose(turretVector3.getAsPose(),localizer.velocity())
             val t = this.currentTarget
 
             val fieldAngle = atan2(t.y - p.y(), t.x - p.x())
