@@ -70,8 +70,8 @@ class Flywheel(hardwareMap: HardwareMap) {
 
     @Config
     companion object {
-        @JvmField var kF: Double = 14.0
-        @JvmField var kP: Double = 25.0
+        @JvmField var kF: Double = 15.0
+        @JvmField var kP: Double = 15.0
         @JvmField var kI: Double = 0.0
         @JvmField var kD: Double = 0.0
         @JvmField var LEFT_FORWARD: Boolean = true

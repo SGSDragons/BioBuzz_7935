@@ -19,10 +19,6 @@ class Turret(hardwareMap: HardwareMap) {
         hardwareMap.get(Servo::class.java, "max")
     )
 
-    @Config
-    companion object {
-    }
-
     init {
         setAngle(180.0)
     }
