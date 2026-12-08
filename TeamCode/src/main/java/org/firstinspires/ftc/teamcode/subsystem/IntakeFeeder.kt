@@ -13,7 +13,6 @@ class IntakeFeeder(hardwareMap: HardwareMap) {
 
     private val intakeMotor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, "intake")
     private val feederMotor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, "feeder")
-    private var startTime = -1.0
 
     init {
         intakeMotor.direction = DcMotorSimple.Direction.FORWARD
@@ -21,25 +20,13 @@ class IntakeFeeder(hardwareMap: HardwareMap) {
     }
 
     fun setPowers(intake: Double, feeder: Double) {
-        startTime = -1.0
         intakeMotor.power = intake
         feederMotor.power = feeder
     }
 
     fun feedShooter() {
         feederMotor.power = feederPower
-
-        // Pulse the intake to the feeder to give the flywheel time to catch up
-        if (startTime == -1.0) {
-            startTime = System.currentTimeMillis().toDouble()
-        }
-
-        val difference = System.currentTimeMillis() - startTime
-        if (floor(difference / pulseTime)%pulseRate == pulseRate-1) {
-            intakeMotor.power = intakePower
-        } else {
-            intakeMotor.power = 0.0
-        }
+        intakeMotor.power = intakePower
     }
 
     fun update() {
@@ -51,8 +38,6 @@ class IntakeFeeder(hardwareMap: HardwareMap) {
     companion object {
         @JvmField var intakePower: Double = 1.0
         @JvmField var feederPower: Double = 1.0
-        @JvmField var pulseTime = 100;
-        @JvmField var pulseRate = 5.0;
     }
 }
 
