@@ -10,7 +10,6 @@ import kotlin.math.abs
 
 class DriverCommands(val gamepad: Gamepad, val follower: Follower) {
 
-
     fun update() {
         follower.manual(
             ManualDrive.fieldCentric(
