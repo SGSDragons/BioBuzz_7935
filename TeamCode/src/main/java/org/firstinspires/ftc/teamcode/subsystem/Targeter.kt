@@ -3,24 +3,17 @@ package org.firstinspires.ftc.teamcode.subsystem
 import com.acmerobotics.dashboard.config.Config
 import com.pedropathing.follower.Follower
 import com.pedropathing.localization.Localizer
-import com.pedropathing.math.Vector2D
-import com.qualcomm.hardware.sparkfun.SparkFunOTOS
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D
-import org.firstinspires.ftc.teamcode.subsystem.TargetSpeed
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.utils.Vector3
 import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 @Config
 object TargetSpeed {
     @JvmField var overrideSpeed = false
-    @JvmField var speed: Double = -1350.0
-    @JvmField var speedBias: Double = -80.0
+    @JvmField var speed = -1500.0
 }
 
 class Targeter(follower: Follower, private val isRed: Boolean) {
@@ -44,50 +37,62 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
     private val velocityLookupTable: List<List<Double>> =
         listOf(
                  //   -1      0      1       2       3       4      5
-            listOf(1500.0, 1420.0, 1400.0, 1420.0, 1500.0, 1550.0, 1625.0), // 0
-            listOf(1480.0, 1400.0, 1380.0, 1400.0, 1480.0, 1500.0, 1600.0), // 1
+            listOf(1625.0, 1550.0, 1480.0, 1420.0, 1480.0, 1550.0, 1625.0), // 0
+            listOf(1600.0, 1500.0, 1380.0, 1400.0, 1380.0, 1500.0, 1600.0), // 1
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Always low velocity, cant see hive
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Low velocity
-            listOf(1480.0, 1400.0, 1380.0, 1400.0, 1480.0, 1500.0, 1600.0), // 1
-            listOf(1500.0, 1420.0, 1400.0, 1420.0, 1500.0, 1550.0, 1625.0), // 0
+            listOf(1600.0, 1500.0, 1380.0, 1400.0, 1380.0, 1500.0, 1600.0), // 1
+            listOf(1625.0, 1550.0, 1480.0, 1420.0, 1480.0, 1550.0, 1625.0), // 0
         )
 
     private fun getVelocityFromXY(x: Double, y: Double): Double {
-        val tileSize = 140.0 / 6.0
-        val halfTile = tileSize / 2.0
+        val tileSize = 24.0
+        val halfTile = 12.0
 
-        // Red uses columns 0..5 (indices 0..5)
-        // Blue shifts +1 to use columns 1..6 (indices 1..6)
+        // Your table: 6 rows (y tiles 0..5) by 7 columns (indices 0..6).
+        val maxRow = velocityLookupTable.size - 1
+        val maxCol = velocityLookupTable[0].size - 1
+
+        // Blue reads columns 0..5, red reads columns 1..6.
         val colOffset = if (isRed) 1.0 else 0.0
-        val minCol = if (isRed) 1 else 0
-        val maxCol = if (isRed) 5 else 4
 
-        val gridX = ((x - halfTile) / tileSize) + colOffset
-        val gridY = (y - halfTile) / tileSize
+        // Continuous table coordinates. Whole numbers land on tile centers.
+        val gx = ((x - halfTile) / tileSize + colOffset).coerceIn(0.0, maxCol.toDouble())
+        val gy = ((y - halfTile) / tileSize).coerceIn(0.0, maxRow.toDouble())
 
-        val x0 = gridX.toInt().coerceIn(minCol, maxCol)
-        val y0 = gridY.toInt().coerceIn(0, 4)
-
+        // Lower corner of the cell. Capped so x0 + 1 and y0 + 1 stay in range.
+        val x0 = kotlin.math.floor(gx).toInt().coerceAtMost(maxCol - 1)
+        val y0 = kotlin.math.floor(gy).toInt().coerceAtMost(maxRow - 1)
         val x1 = x0 + 1
         val y1 = y0 + 1
 
-        val dx = (gridX - x0).coerceIn(0.0, 1.0)
-        val dy = (gridY - y0).coerceIn(0.0, 1.0)
+        // Fractions across the cell.
+        val dx = gx - x0
+        val dy = gy - y0
 
         val v00 = velocityLookupTable[y0][x0]
         val v10 = velocityLookupTable[y0][x1]
         val v01 = velocityLookupTable[y1][x0]
         val v11 = velocityLookupTable[y1][x1]
 
+        // Bilinear blend.
         val top = v00 + (v10 - v00) * dx
         val bottom = v01 + (v11 - v01) * dx
+        val result = top + (bottom - top) * dy
 
-        return -(top + (bottom - top) * dy)
+        val currentTileX = kotlin.math.floor((x - halfTile) / tileSize + 0.5).toInt().coerceIn(0, 5)
+        val currentTileY = kotlin.math.floor((y - halfTile) / tileSize + 0.5).toInt().coerceIn(0, 5)
+
+        Telemetry.put("targeter/expectedVelocity") { result }
+        Telemetry.put("targeter/currentTileX") { currentTileX }
+        Telemetry.put("targeter/currentTileY") { currentTileY }
+
+        return result
     }
 
     val flywheelSpeed: Double get() {
-        if (TargetSpeed.overrideSpeed) {
-            return TargetSpeed.speed
+        return if (TargetSpeed.overrideSpeed) {
+            TargetSpeed.speed
         } else {
             return getVelocityFromXY(localizer.pose().x(), localizer.pose().y()) + -TargetSpeed.speedBias
         }

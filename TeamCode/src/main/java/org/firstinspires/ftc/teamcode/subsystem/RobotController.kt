@@ -28,6 +28,10 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
     fun update() {
         if (operatorGamepad.left_bumper) {
             intakeFeeder.feedShooter()
+        } else if (operatorGamepad.left_trigger > 0.5) {
+            if (flywheel.atTargetSpeed()) {
+                intakeFeeder.feedShooter()
+            }
         } else {
             // Feeder need runs slower
             intakeFeeder.setPowers(-operatorGamepad.left_stick_y.toDouble(), -operatorGamepad.right_stick_y.toDouble())
