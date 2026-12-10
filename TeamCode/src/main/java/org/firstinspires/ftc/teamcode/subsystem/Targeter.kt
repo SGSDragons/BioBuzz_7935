@@ -19,7 +19,8 @@ import java.lang.Math.toDegrees
 @Config
 object TargetSpeed {
     @JvmField var overrideSpeed = false
-    @JvmField var speed = -1500.0
+    @JvmField var speed = 1400.0
+    @JvmField var speedAdjustment = 15
 }
 
 class Targeter(follower: Follower, private val isRed: Boolean) {
@@ -36,8 +37,8 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
 
     // The turret is 2.75 inches from the center of the robot
     private val turretVector3: Vector3
-        get() = Vector3(localizer.pose().x() + -2.75 * cos(localizer.pose().heading()),
-                        localizer.pose().y() + -2.75 * sin(localizer.pose().heading()),
+        get() = Vector3(localizer.pose().x() + -1.25 * cos(localizer.pose().heading()),
+                        localizer.pose().y() + -1.25 * sin(localizer.pose().heading()),
                         11.0,
                       toDegrees(localizer.pose().heading())
                        )
@@ -45,12 +46,12 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
     private val velocityTileTable: List<List<Double>> =
         listOf(
             //      -1       0       1        2       3       4      5
-            listOf(1625.0, 1550.0, 1480.0, 1420.0, 1480.0, 1550.0, 1625.0), // 0
-            listOf(1600.0, 1500.0, 1380.0, 1400.0, 1380.0, 1500.0, 1600.0), // 1
+            listOf(1525.0, 1450.0, 1380.0, 1350.0, 1380.0, 1450.0, 1525.0), // 0
+            listOf(1500.0, 1400.0, 1280.0, 1300.0, 1280.0, 1400.0, 1500.0), // 1
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Always low velocity, cant see hive
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Low velocity
-            listOf(1600.0, 1500.0, 1380.0, 1400.0, 1380.0, 1500.0, 1600.0), // 1
-            listOf(1625.0, 1550.0, 1480.0, 1420.0, 1480.0, 1550.0, 1625.0), // 0
+            listOf(1500.0, 1400.0, 1280.0, 1300.0, 1280.0, 1400.0, 1500.0), // 1
+            listOf(1525.0, 1450.0, 1380.0, 1350.0, 1380.0, 1450.0, 1525.0), // 0
         )
 
     private val tofTileTable: List<List<Double>> =
@@ -107,7 +108,7 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         Telemetry.put("targeter/currentTileY") { currentTileY }
 
         return if (tileTable === velocityTileTable) {
-            result - 50
+            result + TargetSpeed.speedAdjustment
         } else {
             result
         }
