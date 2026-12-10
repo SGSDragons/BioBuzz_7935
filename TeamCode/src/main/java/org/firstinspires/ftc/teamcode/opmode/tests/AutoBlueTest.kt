@@ -22,10 +22,10 @@ class AutoBlueTest: OpMode() {
 
     fun path1(): Path = Paths.curve(start, path1Control1, path1).linear(start, path1)
 
-    val schedule = automator.scheduledCommand(
-        automator.shoot,
+    val schedule = automator.commandSequence {
+        automator.shoot
         automator.goto(path1())
-    )
+    }
 
     override fun init() {
         automator = Automator(hardwareMap, start, false)

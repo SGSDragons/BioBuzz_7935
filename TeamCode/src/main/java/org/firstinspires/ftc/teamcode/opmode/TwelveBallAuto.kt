@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.opmode
 
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
-import com.pedropathing.ivy.commands.Commands.waitMs
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
@@ -32,54 +31,54 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
             command.customize() { it.with(Constants.foresightConfig.maxPathSpeed.at(0.4)) }
         }
 
-        val err2: Command = a.scheduledCommand {
+        val err2: Command = a.commandSequence {
             if (a.isHiveUp) {
-                +a.shoot
-                +a.goto(auto["Flower2Backup"].path())
-                +a.raiseRamp
-                +a.stopIntake
-                +a.goto(auto["Park"].path())
+                a.shoot
+                a.goto(auto["Flower2Backup"].path())
+                a.raiseRamp
+                a.stopIntake
+                a.goto(auto["Park"].path())
             } else {
-                +a.goto(auto["Flower2Backup"].path())
-                +a.raiseRamp
-                +a.stopIntake
-                +a.goto(auto["ErrShoot2"].path())
-                +a.shoot
-                +a.goto(auto["AltPark"].path())
+                a.goto(auto["Flower2Backup"].path())
+                a.raiseRamp
+                a.stopIntake
+                a.goto(auto["ErrShoot2"].path())
+                a.shoot
+                a.goto(auto["AltPark"].path())
             }
         }
 
-        sequence = a.scheduledCommand {
-            +a.shoot
-            +a.goto(auto["Flower1"].path())
-            +a.lowerRamp
-            +a.startIntake
-            +a.goto(auto["Flower1Pickup"].path())
-            +a.agitateRamp
-            +waitMs(2000.0)
-            +a.goto(auto["Flower1Backup"].path())
-            +a.raiseRamp
-            +a.stopIntake
-            +a.goto(auto["Shoot"].path())
+        sequence = a.commandSequence {
+            a.shoot
+            a.goto(auto["Flower1"].path())
+            a.lowerRamp
+            a.startIntake
+            a.goto(auto["Flower1Pickup"].path())
+            a.agitateRamp
+            a.wait(2000)
+            a.goto(auto["Flower1Backup"].path())
+            a.raiseRamp
+            a.stopIntake
+            a.goto(auto["Shoot"].path())
             if (a.isHiveUp) {
-                +a.shoot
-                +a.goto(auto["Flower2"].path())
-                +a.lowerRamp
-                +a.startIntake
-                +a.goto(auto["Flower2Pickup"].path())
-                +a.agitateRamp
-                +waitMs(2000.0)
-                +err2
+                a.shoot
+                a.goto(auto["Flower2"].path())
+                a.lowerRamp
+                a.startIntake
+                a.goto(auto["Flower2Pickup"].path())
+                a.agitateRamp
+                a.wait(2000)
+                err2
             } else {
-                +a.goto(auto["ErrShoot1"].path())
-                +a.shoot
-                +a.goto(auto["ErrFlower2"].path())
-                +a.lowerRamp
-                +a.startIntake
-                +a.goto(auto["Flower2Pickup"].path())
-                +a.agitateRamp
-                +waitMs(2000.0)
-                +err2
+                a.goto(auto["ErrShoot1"].path())
+                a.shoot
+                a.goto(auto["ErrFlower2"].path())
+                a.lowerRamp
+                a.startIntake
+                a.goto(auto["Flower2Pickup"].path())
+                a.agitateRamp
+                a.wait(2000)
+                err2
             }
         }
     }

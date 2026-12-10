@@ -5,18 +5,17 @@ import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
 import com.pedropathing.ivy.commands.Commands.waitMs
+import com.pedropathing.ivy.commands.Commands.waitUntil
 import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
-import com.qualcomm.robotcore.hardware.DcMotor
-import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
-import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
+import java.util.function.BooleanSupplier
 
 fun Command.forTime(ms: Int): Command = race(this, waitMs(ms.toDouble()))
 private var activeAutomator: Automator? = null
@@ -61,16 +60,16 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         schedule(command)
     }
 
-    val windupFlywheel: Command = newCommand(
+    val windupFlywheel: Command = register(newCommand(
         loop = { flywheel.run(targeter.flywheelSpeed) },
         endCondition = {
             val flywheelSpeed: Double = targeter.flywheelSpeed
             flywheel.velocity in (flywheelSpeed - 50)..(flywheelSpeed + 75)
         }
-    ).forTime(5000)
+    ).forTime(5000))
 
     fun runFlywheel(): Command {
-        return newCommand(
+        return register(newCommand(
             loop = {
                 flywheel.run(targeter.flywheelSpeed)
                 intakeFeeder.feedShooter()
@@ -80,25 +79,25 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
                 intakeFeeder.setPowers(0.0, 0.0)
             },
             endCondition = { false }
-        )
+        ))
     }
 
     val isHiveUp: Boolean
         get() = camera.isHiveUp(follower.pose().y())
 
-    val startIntake: Command = instantCommand { intakeFeeder.setPowers(1.0) }
+    val startIntake: Command = register(instantCommand { intakeFeeder.setPowers(1.0) })
 
-    val stopIntake: Command = instantCommand { intakeFeeder.setPowers(0.0) }
+    val stopIntake: Command = register(instantCommand { intakeFeeder.setPowers(0.0) })
 
-    val lowerRamp: Command = instantCommand { ramp.lower() }
+    val lowerRamp: Command = register(instantCommand { ramp.lower() })
 
-    val agitateRamp: Command = instantCommand { ramp.agitate() }
+    val agitateRamp: Command = register(instantCommand { ramp.agitate() })
 
-    val raiseRamp: Command = instantCommand { ramp.raise() }
+    val raiseRamp: Command = register(instantCommand { ramp.raise() })
 
-    val shoot = scheduledCommand {
-            +windupFlywheel
-            +runFlywheel().forTime(2000)
+    val shoot = commandSequence {
+            windupFlywheel
+            runFlywheel().forTime(2000)
         }
     //endregion
 
@@ -112,7 +111,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         if (waits.beforeMs > 0) parts += waitMs(waits.beforeMs.toDouble())
         parts += drive
         if (waits.afterMs > 0) parts += waitMs(waits.afterMs.toDouble())
-        return sequential(*parts.toTypedArray())
+        return register(sequential(*parts.toTypedArray()))
     }
 
     fun gotoGroup(group: PointArrayLoader.Group): Command {
@@ -120,7 +119,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         if (group.waitBeforeMs > 0) parts += waitMs(group.waitBeforeMs.toDouble())
         group.steps.forEach { parts += goto(it.path()) }
         if (group.waitAfterMs > 0) parts += waitMs(group.waitAfterMs.toDouble())
-        return sequential(*parts.toTypedArray())
+        return register(sequential(*parts.toTypedArray()))
     }
 
     fun runSequence(auto: PointArrayLoader.Loaded): Command {
@@ -136,20 +135,33 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
                 parts += waitMs(g.waitAfterMs.toDouble())
             }
         }
-        return sequential(*parts.toTypedArray())
+        return register(sequential(*parts.toTypedArray()))
     }
 
-    class CommandSequenceBuilder {
-        val commands = mutableListOf<Command>()
+    fun waitFor(bool: BooleanSupplier): Command {
+        return register(waitUntil(bool))
+    }
 
-        operator fun Command.unaryPlus() {
-            commands.add(this)
+    fun wait(ms: Int): Command {
+        return register(waitMs(ms.toDouble()))
+    }
+
+    private val commandStack = ArrayDeque<MutableList<Command>>()
+
+    fun <T : Command> register(command: T): T {
+        commandStack.lastOrNull()?.add(command)
+        return command
+    }
+
+    fun commandSequence(block: () -> Unit): Command {
+        val collected = mutableListOf<Command>()
+        commandStack.addLast(collected)
+        try {
+            block()
+        } finally {
+            commandStack.removeLast()
         }
-    }
-
-    fun scheduledCommand(block: CommandSequenceBuilder.() -> Unit): Command {
-        val builder = CommandSequenceBuilder().apply(block)
-        return sequential(*builder.commands.toTypedArray())
+        return sequential(*collected.toTypedArray())
     }
 
     fun concurrentCommand(vararg commands: Command): Command {
