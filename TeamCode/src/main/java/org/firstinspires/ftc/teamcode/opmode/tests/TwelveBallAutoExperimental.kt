@@ -14,6 +14,7 @@ import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import com.pedropathing.paths.interpolator.Interpolator
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import com.qualcomm.robotcore.eventloop.opmode.Disabled
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.pedro.Constants
@@ -25,6 +26,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Autonomous(name = "TwelveBallAutoExperimental", group = "Test")
+@Disabled
 class TwelveBallAutoExperimental : LinearOpMode() {
     val isRed = true
     val poseFactory: PoseFactory = PoseFactory.degrees().let {
@@ -36,7 +38,7 @@ class TwelveBallAutoExperimental : LinearOpMode() {
     }
 
     lateinit var automator: Automator
-    val auto = PointArrayLoader.load("TwelveBallAuto", poseFactory).also { it ->
+    val auto = PointArrayLoader.load("ExperimentalTwelveBallAuto", poseFactory).also { it ->
         listOf("FlowerPickup1", "FlowerPickup2").forEach { name ->
             it.customize(name) { it.with(Constants.foresightConfig.maxPathSpeed.at(0.4)) }
         }

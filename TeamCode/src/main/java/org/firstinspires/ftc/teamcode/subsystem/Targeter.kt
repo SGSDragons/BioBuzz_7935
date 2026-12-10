@@ -4,17 +4,17 @@ import com.acmerobotics.dashboard.config.Config
 import com.pedropathing.follower.Follower
 import com.pedropathing.localization.Localizer
 import com.pedropathing.math.Pose
-import com.pedropathing.math.Vector2D
 import com.pedropathing.math.Velocity
-import com.qualcomm.hardware.sparkfun.SparkFunOTOS
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D
-import org.firstinspires.ftc.teamcode.subsystem.TargetSpeed
+import org.firstinspires.ftc.teamcode.utils.FieldDrawing
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.utils.Vector3
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
+import java.lang.Math.toDegrees
 
 @Config
 object TargetSpeed {
@@ -36,13 +36,15 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
 
     // The turret is 2.75 inches from the center of the robot
     private val turretVector3: Vector3
-        get() = Vector3(localizer.pose().x() + -2.75* Math.sin(localizer.pose().heading()),
-                        localizer.pose().y() + -2.75*Math.cos(localizer.pose().heading()),
-                        11.0)
+        get() = Vector3(localizer.pose().x() + -2.75 * cos(localizer.pose().heading()),
+                        localizer.pose().y() + -2.75 * sin(localizer.pose().heading()),
+                        11.0,
+                      toDegrees(localizer.pose().heading())
+                       )
 
-    private val velocityLookupTable: List<List<Double>> =
+    private val velocityTileTable: List<List<Double>> =
         listOf(
-                 //   -1      0      1       2       3       4      5
+            //      -1       0       1        2       3       4      5
             listOf(1625.0, 1550.0, 1480.0, 1420.0, 1480.0, 1550.0, 1625.0), // 0
             listOf(1600.0, 1500.0, 1380.0, 1400.0, 1380.0, 1500.0, 1600.0), // 1
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Always low velocity, cant see hive
@@ -51,24 +53,24 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
             listOf(1625.0, 1550.0, 1480.0, 1420.0, 1480.0, 1550.0, 1625.0), // 0
         )
 
-    private val tofLookupTable: List<List<Double>> =
+    private val tofTileTable: List<List<Double>> =
         listOf(
-            //   -1      0      1       2       3       4      5
-            listOf(0.7, 0.65, 0.6, 0.65, 0.7, 0.8, 0.9), // 0
-            listOf(0.7, 0.6, 0.55, 0.6, 0.7, 0.7, 0.9), // 1
-            listOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), // 2 Always low velocity, cant see hive
-            listOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), // 2 Low velocity
-            listOf(0.7, 0.6, 0.55, 0.6, 0.7, 0.7, 0.9), // 1
-            listOf(0.7, 0.65, 0.6, 0.65, 0.7, 0.8, 0.9), // 0
+            //     -1    0     1    2     3    4    5
+            listOf(0.7, 0.65, 0.6, 0.65, 0.7, 0.8, 0.9),  // 0
+            listOf(0.7, 0.6, 0.55, 0.6, 0.7, 0.7, 0.9),   // 1
+            listOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),    // 2 Always low velocity, cant see hive
+            listOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),    // 2 Low velocity
+            listOf(0.7, 0.6, 0.55, 0.6, 0.7, 0.7, 0.9),   // 1
+            listOf(0.7, 0.65, 0.6, 0.65, 0.7, 0.8, 0.9),  // 0
         )
 
-    private fun getVelocityFromXY(x: Double, y: Double): Double {
+    private fun getTileTableValue(x: Double, y: Double, tileTable: List<List<Double>>): Double {
         val tileSize = 24.0
         val halfTile = 12.0
 
         // Your table: 6 rows (y tiles 0..5) by 7 columns (indices 0..6).
-        val maxRow = velocityLookupTable.size - 1
-        val maxCol = velocityLookupTable[0].size - 1
+        val maxRow = tileTable.size - 1
+        val maxCol = tileTable[0].size - 1
 
         // Blue reads columns 0..5, red reads columns 1..6.
         val colOffset = if (isRed) 1.0 else 0.0
@@ -87,10 +89,10 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         val dx = gx - x0
         val dy = gy - y0
 
-        val v00 = velocityLookupTable[y0][x0]
-        val v10 = velocityLookupTable[y0][x1]
-        val v01 = velocityLookupTable[y1][x0]
-        val v11 = velocityLookupTable[y1][x1]
+        val v00 = tileTable[y0][x0]
+        val v10 = tileTable[y0][x1]
+        val v01 = tileTable[y1][x0]
+        val v11 = tileTable[y1][x1]
 
         // Bilinear blend.
         val top = v00 + (v10 - v00) * dx
@@ -104,40 +106,11 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         Telemetry.put("targeter/currentTileX") { currentTileX }
         Telemetry.put("targeter/currentTileY") { currentTileY }
 
-        return result
-    }
-
-    private fun getTofFromXY(x: Double, y: Double): Double {
-        val tileSize = 140.0 / 6.0
-        val halfTile = tileSize / 2.0
-
-        // Red uses columns 0..5 (indices 0..5)
-        // Blue shifts +1 to use columns 1..6 (indices 1..6)
-        val colOffset = if (isRed) 1.0 else 0.0
-        val minCol = if (isRed) 1 else 0
-        val maxCol = if (isRed) 5 else 4
-
-        val gridX = ((x - halfTile) / tileSize) + colOffset
-        val gridY = (y - halfTile) / tileSize
-
-        val x0 = gridX.toInt().coerceIn(minCol, maxCol)
-        val y0 = gridY.toInt().coerceIn(0, 4)
-
-        val x1 = x0 + 1
-        val y1 = y0 + 1
-
-        val dx = (gridX - x0).coerceIn(0.0, 1.0)
-        val dy = (gridY - y0).coerceIn(0.0, 1.0)
-
-        val v00 = tofLookupTable[y0][x0]
-        val v10 = tofLookupTable[y0][x1]
-        val v01 = tofLookupTable[y1][x0]
-        val v11 = tofLookupTable[y1][x1]
-
-        val top = v00 + (v10 - v00) * dx
-        val bottom = v01 + (v11 - v01) * dx
-
-        return -(top + (bottom - top) * dy)
+        return if (tileTable === velocityTileTable) {
+            result - 50
+        } else {
+            result
+        }
     }
 
     private fun velocityAdjustedPose(pose: Pose, velocity: Velocity): Pose {
@@ -147,7 +120,7 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         // Basing the adjusting aiming off the initial velocity and tof slightly off because the tof changes while the robot is in motion
         // Repeating the process a few times should get it close enough
         repeat(3) {
-            val tof = -getTofFromXY(predictedX, predictedY)
+            val tof = getTileTableValue(predictedX, predictedY, tofTileTable)
 
             predictedX = pose.x() + velocity.vx * tof
             predictedY = pose.y() + velocity.vy * tof
@@ -156,15 +129,14 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         return Pose(predictedX, predictedY, pose.heading())
     }
 
-    val flywheelSpeed: Double get() {
-        return if (TargetSpeed.overrideSpeed) {
-            TargetSpeed.speed
-        } else {
-//           return getVelocityFromXY(localizer.pose().x(), localizer.pose().y()) + -TargetSpeed.speedBias
-            val adjustedPose = velocityAdjustedPose(turretVector3.getAsPose(), localizer.velocity())
-            getVelocityFromXY(adjustedPose.x(), adjustedPose.y())
-        }
-    }
+    val flywheelSpeed: Double
+        get() =
+            if (TargetSpeed.overrideSpeed) {
+                TargetSpeed.speed
+            } else {
+                val adjustedPose = velocityAdjustedPose(turretVector3.getAsPose(), localizer.velocity())
+                getTileTableValue(adjustedPose.x(), adjustedPose.y(), velocityTileTable)
+            }
 
     fun addTarget(t: Target?) {
         targets.add(t!!)
@@ -179,7 +151,12 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
     }
 
     val currentTarget: Target
-        get() = targets[currentIndex]
+        get() {
+            if (Telemetry.PRACTICE_MODE) {
+                FieldDrawing.updateTurretTarget(targets[currentIndex].x, targets[currentIndex].y)
+            }
+            return targets[currentIndex]
+        }
 
     // Turret range in radians, reflective to the robot's forward direction TUNE
     private val turretMinAngle = 0.0
@@ -209,7 +186,6 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
     val aimValue: Double
         // 0-1 turret position for the turret aimer./
         get() {
-//            val p = localizer.pose()
             val p = velocityAdjustedPose(turretVector3.getAsPose(),localizer.velocity())
             val t = this.currentTarget
 

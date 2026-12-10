@@ -1,12 +1,16 @@
 package org.firstinspires.ftc.teamcode.opmode
 
+import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.commands.Commands.waitUntil
+import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
+import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
 import org.firstinspires.ftc.teamcode.subsystem.Automator
+import org.firstinspires.ftc.teamcode.subsystem.Branch
 import org.firstinspires.ftc.teamcode.subsystem.run
 
 @Autonomous(name = "Simple Sage")
@@ -26,22 +30,39 @@ class SimpleSageAuto: OpMode() {
 
     lateinit var path: Command
 
+    private val emergencyPark = poseFactory.of(6.6466, 121.1327, 0.0)
+    private val emergencyParkControl1 = poseFactory.of(59.3497, 111.911, 0.0)
+    private val emergencyParkControl2 = poseFactory.of(22.4314, 119.9383, 0.0)
+
+    val timer: ElapsedTime = ElapsedTime()
+    var shot: Boolean = false
+    var emergency: Boolean = true
+
+    fun emergencyPark(): Path = Paths.curve(auto.startPose, emergencyParkControl1, emergencyParkControl2, emergencyPark).linear(auto.startPose, emergencyPark)
+
     override fun init() {
         a = Automator(hardwareMap, auto.startPose, isRed)
 
-        path = a.scheduledCommand(
-            waitUntil { a.isHiveUp },
-            a.shoot,
-            a.goto(auto["Park"].path())
-        )
+        val tooLong: Command = a.instantCommand { a.goto(emergencyPark()) }
+
+        path = a.scheduledCommand {
+            +waitUntil { a.isHiveUp }
+            shot = true
+            +a.shoot
+            +a.goto(auto["Park"].path())
+        }
     }
 
     override fun start() {
+        timer.reset()
         path.run()
     }
 
     override fun loop() {
         a.update()
+        if (!shot && timer.milliseconds() >= 20000) {
+            a.goto(emergencyPark()).run()
+        }
     }
 
 }

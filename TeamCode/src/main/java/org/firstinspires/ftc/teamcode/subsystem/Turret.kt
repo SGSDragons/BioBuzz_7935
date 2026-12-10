@@ -3,13 +3,14 @@ package org.firstinspires.ftc.teamcode.subsystem
 import com.acmerobotics.dashboard.config.Config
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.Servo
+import org.firstinspires.ftc.teamcode.utils.FieldDrawing
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 
 @Config
 object TurretConfig {
     @JvmField var minAngle: Double = -290.0
     @JvmField var maxAngle: Double = -60.0
-    @JvmField var bias: Double = 0.0
+    @JvmField var bias: Double = -10.0
 }
 
 class Turret(hardwareMap: HardwareMap) {
@@ -48,7 +49,5 @@ class Turret(hardwareMap: HardwareMap) {
 
         Telemetry.put("turret/servo") { servoPosition }
         Telemetry.put("turret/angle") { angle }
-
-        //FieldDrawing.updateTurretTarget()
     }
 }

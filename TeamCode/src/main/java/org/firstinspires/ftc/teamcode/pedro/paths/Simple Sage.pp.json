@@ -1,17 +1,96 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-12-07T23:52:04.096Z",
+  "timestamp": "2026-12-09T02:46:07.725Z",
   "startPoint": {
     "x": 58.35833333333333,
-    "y": 133.2691176470588,
-    "headingDeg": 90,
+    "y": 133.546568627451,
+    "name": "Simple Sage",
     "locked": false,
-    "name": "Simple Sage"
+    "headingDeg": 90
   },
   "lines": [
     {
-      "id": "line-mxdwh1ax-zcijry",
-      "color": "#ffc516",
+      "id": "line-mxfc9unr-ga3s91",
+      "color": "#59a14f",
+      "name": "Flower1Prep",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 46.752008776183985,
+        "y": 118.56312105495515
+      },
+      "controlPoints": [
+        {
+          "x": 59.611553975352855,
+          "y": 117.5963594106252
+        }
+      ],
+      "heading": {
+        "type": "constant",
+        "reverse": true,
+        "degrees": 90,
+        "startDeg": 90,
+        "endDeg": 0,
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 1,
+              "interpolationType": "linear",
+              "reversed": false,
+              "parameters": {
+                "startDeg": 0,
+                "endDeg": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "line-mxfcb7ej-d2ti7x",
+      "color": "#f28e2b",
+      "name": "Flower1",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 46.79531169699688,
+        "y": 129.15387241716755
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "reverse": true,
+        "degrees": 90,
+        "startDeg": 0,
+        "endDeg": 0,
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 1,
+              "interpolationType": "linear",
+              "reversed": false,
+              "parameters": {
+                "startDeg": 0,
+                "endDeg": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "line-mxfcccqt-jw0sfo",
+      "color": "#76b7b2",
       "name": "Park",
       "locked": false,
       "waitBeforeMs": 0,
@@ -20,27 +99,39 @@
       "waitAfterName": "",
       "kind": "atomic",
       "endPoint": {
-        "x": 7.584803921568634,
-        "y": 122.00980392156865
+        "x": 7.4890035350163595,
+        "y": 120.92353246506822
       },
       "controlPoints": [
         {
-          "x": 60.839536100828994,
-          "y": 103.39316194569176
+          "x": 50.81467520600144,
+          "y": 106.32765938913204
         },
         {
-          "x": 27.629315638845082,
-          "y": 141.5
-        },
-        {
-          "x": 18.195147469217112,
-          "y": 120.29917306726409
+          "x": 19.835135811294872,
+          "y": 123.94499493974007
         }
       ],
       "heading": {
         "type": "linear",
+        "reverse": true,
+        "degrees": 0,
         "startDeg": 90,
-        "endDeg": 0
+        "endDeg": 0,
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 1,
+              "interpolationType": "linear",
+              "reversed": false,
+              "parameters": {
+                "startDeg": 0,
+                "endDeg": 0
+              }
+            }
+          ]
+        }
       }
     }
   ],
@@ -209,7 +300,15 @@
   "sequence": [
     {
       "kind": "path",
-      "lineId": "line-mxdwh1ax-zcijry"
+      "lineId": "line-mxfc9unr-ga3s91"
+    },
+    {
+      "kind": "path",
+      "lineId": "line-mxfcb7ej-d2ti7x"
+    },
+    {
+      "kind": "path",
+      "lineId": "line-mxfcccqt-jw0sfo"
     }
   ],
   "fieldPoints": [],

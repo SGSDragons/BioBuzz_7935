@@ -38,8 +38,12 @@ class Camera(hardwareMap: HardwareMap, val isRed: Boolean) {
         fun redCondition(tag: Int) = (tag in 30..33 && farSide) || (tag in 34..37 && !farSide)
         fun blueCondition(tag: Int) = (tag in 38..41 && farSide) || (tag in 42..45 && !farSide)
 
-        return getAprilTagsInView().any {
-            (isRed && redCondition(it)) || (!isRed && blueCondition(it))
+        var points: Int = 0
+
+        points += getAprilTagsInView().count { tag ->
+            if (isRed) redCondition(tag) else blueCondition(tag)
         }
+
+        return points > 2
     }
 }

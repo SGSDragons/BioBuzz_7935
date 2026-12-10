@@ -31,9 +31,9 @@ class Ramp(hardwareMap: HardwareMap) {
 
     fun update() {
         if (lowered && agitate) {
-            if (timer.milliseconds() >= 250) {
+            if (timer.milliseconds() >= 100) {
                 rampServo.position = loweredPos + 0.05
-                if (timer.milliseconds() >= 500) timer.reset()
+                if (timer.milliseconds() >= 200) timer.reset()
             } else {
                 rampServo.position = loweredPos
             }

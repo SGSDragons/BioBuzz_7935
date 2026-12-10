@@ -96,10 +96,10 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
 
     val raiseRamp: Command = instantCommand { ramp.raise() }
 
-    val shoot = scheduledCommand(
-            windupFlywheel,
-            runFlywheel().forTime(2000)
-        )
+    val shoot = scheduledCommand {
+            +windupFlywheel
+            +runFlywheel().forTime(2000)
+        }
     //endregion
 
     //region Helper Functions
@@ -139,8 +139,17 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         return sequential(*parts.toTypedArray())
     }
 
-    fun scheduledCommand(vararg commands: Command): Command {
-        return sequential(*commands)
+    class CommandSequenceBuilder {
+        val commands = mutableListOf<Command>()
+
+        operator fun Command.unaryPlus() {
+            commands.add(this)
+        }
+    }
+
+    fun scheduledCommand(block: CommandSequenceBuilder.() -> Unit): Command {
+        val builder = CommandSequenceBuilder().apply(block)
+        return sequential(*builder.commands.toTypedArray())
     }
 
     fun concurrentCommand(vararg commands: Command): Command {
