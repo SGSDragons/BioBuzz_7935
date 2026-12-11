@@ -18,6 +18,7 @@ import java.lang.Math.toDegrees
 
 @Config
 object TargetSpeed {
+    @JvmField var shotLatency = 0.15   // seconds, TUNE
     @JvmField var overrideSpeed = false
     @JvmField var speed = 1400.0
     @JvmField var speedAdjustment = 15
@@ -123,8 +124,8 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
         repeat(3) {
             val tof = getTileTableValue(predictedX, predictedY, tofTileTable)
 
-            predictedX = pose.x() + velocity.vx * tof
-            predictedY = pose.y() + velocity.vy * tof
+            predictedX = pose.x() + velocity.vx * (tof + TargetSpeed.shotLatency)
+            predictedY = pose.y() + velocity.vy * (tof + TargetSpeed.shotLatency)
         }
 
         return Pose(predictedX, predictedY, pose.heading())
