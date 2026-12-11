@@ -7,6 +7,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.utils.Telemetry.put
+import java.util.concurrent.TimeoutException
+import kotlin.math.sqrt
 
 
 @Config
@@ -16,6 +18,9 @@ class Flywheel(hardwareMap: HardwareMap) {
     private var targetSpeed = 0.0
     private var lastLeftVelocity = 0.0
     private var lastRightVelocity = 0.0
+
+    private var startTime: Int = -1;
+    var atSpeed = false;
 
     init {
         leftMotor.mode = DcMotor.RunMode.RUN_USING_ENCODER
@@ -41,22 +46,33 @@ class Flywheel(hardwareMap: HardwareMap) {
             leftMotor.velocity = speed
             rightMotor.velocity = speed
         }
+
+        // If flywheel is at speed for more than 0.25 seconds
+        if (Math.abs(velocity - targetSpeed) <= errorTolerance) {
+            if (startTime == -1) {
+                startTime = System.currentTimeMillis().toInt()
+            } else if (System.currentTimeMillis() - startTime >= speedTimeout) {
+                atSpeed = true
+            }
+        } else {
+            atSpeed = false
+            startTime = -1
+        }
     }
 
     fun idle() {
         leftMotor.power = idlePower
         rightMotor.power = idlePower
-    }
-
-    fun atTargetSpeed(): Boolean {
-        val error = targetSpeed - velocity
-        return -10.0 <= error && error < 25.0
+        atSpeed = false
+        startTime = -1
     }
 
     fun stop() {
         targetSpeed = 0.0
         leftMotor.power = 0.0
         rightMotor.power = 0.0
+        atSpeed = false
+        startTime = -1
     }
 
     fun update() {
@@ -82,5 +98,7 @@ class Flywheel(hardwareMap: HardwareMap) {
         @JvmField var LEFT_FORWARD: Boolean = true
         @JvmField var RIGHT_FORWARD: Boolean = true
         @JvmField var idlePower: Double = 0.5
+        @JvmField var errorTolerance: Double = 50.0
+        @JvmField var speedTimeout: Double = 2500.0
     }
 }

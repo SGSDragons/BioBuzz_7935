@@ -26,19 +26,18 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
     }
 
     fun update() {
-        if (operatorGamepad.left_bumper) {
+        if (operatorGamepad.left_trigger > 0.5) {
             intakeFeeder.feedShooter()
-        } else if (operatorGamepad.left_trigger > 0.5) {
-            if (flywheel.atTargetSpeed()) {
+        } else if (operatorGamepad.left_bumper) {
+            if (flywheel.atSpeed) {
                 intakeFeeder.feedShooter()
             }
         } else {
-            // Feeder need runs slower
             intakeFeeder.setPowers(-operatorGamepad.left_stick_y.toDouble(), -operatorGamepad.right_stick_y.toDouble())
         }
 
         if (operatorGamepad.dpadUpWasPressed()) {
-            Flywheel.kF = minOf(Flywheel.kF - 0.2, 20.0)
+            Flywheel.kF = minOf(Flywheel.kF + 0.2, 20.0)
             flywheel.reconfigure()
         } else if (operatorGamepad.dpadDownWasPressed()) {
             Flywheel.kF = maxOf(Flywheel.kF - 0.2, 13.0)
@@ -51,12 +50,12 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
         if (operatorGamepad.bWasPressed()) {
             autoAim = !autoAim
         }
-
         if (autoAim) {
             turret.setAngle(targeter.aimValue)
         } else {
             turret.setAngle(180.0)
         }
+
         if (follower.pose().y() >= 70.75) {
             targeter.setTarget(1)
         } else {
