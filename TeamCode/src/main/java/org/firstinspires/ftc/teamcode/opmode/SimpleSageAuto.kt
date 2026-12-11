@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmode
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
+import com.pedropathing.ivy.Scheduler
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
@@ -33,8 +34,6 @@ class SimpleSageAuto: OpMode() {
     private val emergencyParkControl2 = poseFactory.of(22.4314, 119.9383, 0.0)
 
     val timer: ElapsedTime = ElapsedTime()
-    var shot: Boolean = false
-    var emergency: Boolean = true
 
     fun emergencyPark(): Path = Paths.curve(auto.startPose, emergencyParkControl1, emergencyParkControl2, emergencyPark).linear(auto.startPose, emergencyPark)
 
@@ -43,12 +42,21 @@ class SimpleSageAuto: OpMode() {
 
         val tooLong: Command = a.instantCommand { a.goto(emergencyPark()) }
 
-        path = a.commandSequence {
-            a.waitFor { a.isHiveUp }
-            shot = true
-            a.shoot
-            a.goto(auto["Park"].path())
-        }
+        path = a.commandSequence(
+            a.waitFor { a.isHiveUp || timer.milliseconds() > 20000 },
+            a.instantCommand {
+                if (a.isHiveUp) {
+                    Scheduler.schedule(
+                        a.shoot,
+                        a.goto(auto["Park"].path())
+                    )
+                } else{
+                    Scheduler.schedule(
+                        a.goto(auto["Park"].path())
+                    )
+                }
+            }
+        )
     }
 
     override fun start() {
@@ -58,9 +66,6 @@ class SimpleSageAuto: OpMode() {
 
     override fun loop() {
         a.update()
-        if (!shot && timer.milliseconds() >= 20000) {
-            a.goto(emergencyPark()).run()
-        }
     }
 
 }
