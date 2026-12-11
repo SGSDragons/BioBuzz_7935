@@ -35,6 +35,7 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
                 intakeFeeder.feedShooter()
             }
         } else {
+            // Feeder need runs slower
             intakeFeeder.setPowers(-operatorGamepad.left_stick_y.toDouble(), -operatorGamepad.right_stick_y.toDouble())
         }
 
@@ -52,6 +53,7 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
         if (operatorGamepad.bWasPressed()) {
             autoAim = !autoAim
         }
+
         if (autoAim) {
             turret.setAngle(targeter.aimValue)
         } else {

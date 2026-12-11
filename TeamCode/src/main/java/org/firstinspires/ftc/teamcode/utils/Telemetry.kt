@@ -8,7 +8,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 object Telemetry {
     var packet = TelemetryPacket(false)
     private var lastTick = 0L
-    @JvmField var PRACTICE_MODE: Boolean = false
+    @JvmField var PRACTICE_MODE: Boolean = true
 
     inline fun put(key: String, value: () -> Any) {
         if (PRACTICE_MODE) {

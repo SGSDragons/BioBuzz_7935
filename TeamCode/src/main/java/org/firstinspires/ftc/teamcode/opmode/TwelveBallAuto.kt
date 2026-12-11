@@ -9,13 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystem.Automator
 import org.firstinspires.ftc.teamcode.subsystem.run
 
 abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
-    val poseFactory: PoseFactory = PoseFactory.degrees().let {
-        if (isRed) {
-            it.mirrorAroundPoint(70.75, 70.75)
-        } else {
-            it
-        }
-    }
+    val poseFactory: PoseFactory = PoseFactory.degrees()
 
     val auto: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAuto", poseFactory)
     lateinit var a: Automator
@@ -68,7 +62,7 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
                 a.goto(auto["Flower2Pickup"].path())
                 a.agitateRamp
                 a.wait(2000)
-                err2
+                a.register(err2)
             } else {
                 a.goto(auto["ErrShoot1"].path())
                 a.shoot
@@ -78,7 +72,7 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
                 a.goto(auto["Flower2Pickup"].path())
                 a.agitateRamp
                 a.wait(2000)
-                err2
+                a.register(err2)
             }
         }
     }
