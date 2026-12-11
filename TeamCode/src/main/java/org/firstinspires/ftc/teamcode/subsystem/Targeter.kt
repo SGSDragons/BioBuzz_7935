@@ -46,12 +46,12 @@ class Targeter(follower: Follower, private val isRed: Boolean) {
     private val velocityTileTable: List<List<Double>> =
         listOf(
             //      -1       0       1        2       3       4      5
-            listOf(1525.0, 1450.0, 1380.0, 1350.0, 1380.0, 1450.0, 1525.0), // 0
+            listOf(1510.0, 1450.0, 1380.0, 1350.0, 1380.0, 1450.0, 1510.0), // 0
             listOf(1500.0, 1400.0, 1280.0, 1300.0, 1280.0, 1400.0, 1500.0), // 1
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Always low velocity, cant see hive
             listOf(1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0), // 2 Low velocity
             listOf(1500.0, 1400.0, 1280.0, 1300.0, 1280.0, 1400.0, 1500.0), // 1
-            listOf(1525.0, 1450.0, 1380.0, 1350.0, 1380.0, 1450.0, 1525.0), // 0
+            listOf(1510.0, 1450.0, 1380.0, 1350.0, 1380.0, 1450.0, 1510.0), // 0
         )
 
     private val tofTileTable: List<List<Double>> =

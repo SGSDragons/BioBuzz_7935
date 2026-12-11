@@ -6,7 +6,7 @@
     "y": 7.861274509803917,
     "name": "Advanced Twelve Ball Auto",
     "locked": false,
-    "headingDeg": 90
+    "headingDeg": 270
   },
   "lines": [
     {
@@ -37,7 +37,7 @@
         "type": "linear",
         "reverse": true,
         "degrees": 0,
-        "startDeg": 90,
+        "startDeg": 270,
         "endDeg": 180,
         "piecewiseHeading": {
           "segments": [

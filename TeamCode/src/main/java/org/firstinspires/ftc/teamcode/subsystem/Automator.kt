@@ -15,6 +15,7 @@ import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
+import org.firstinspires.ftc.teamcode.utils.Telemetry
 import java.util.function.BooleanSupplier
 
 fun Command.forTime(ms: Int): Command = race(this, waitMs(ms.toDouble()))
@@ -23,20 +24,9 @@ fun Command.run() {
     activeAutomator?.scheduleWrapper(this)
 }
 
-class Branch(
-    val path: Command,
-    val requirements: List<() -> Boolean> = emptyList(),
-    val restrictions: List<() -> Boolean> = emptyList()
-) {
-    fun evaluate(): Boolean {
-        val allRequirementsMet = requirements.all { it() }
-        val anyRestrictionHit = restrictions.any { it() }
-
-        return allRequirementsMet && !anyRestrictionHit
-    }
-}
-
 class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolean) {
+
+    private val commandStack = ArrayDeque<MutableList<Command>>()
 
     //region Class Definitions
     val follower: Follower = Constants.create(hardwareMap).also { it.setPose(start) }
@@ -60,16 +50,17 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         schedule(command)
     }
 
-    val windupFlywheel: Command = register(newCommand(
-        loop = { flywheel.run(targeter.flywheelSpeed) },
-        endCondition = {
-            val flywheelSpeed: Double = targeter.flywheelSpeed
-            flywheel.velocity in (flywheelSpeed - 50)..(flywheelSpeed + 75)
-        }
-    ).forTime(5000))
+    val windupFlywheel: Command
+        get() = newCommand(
+            loop = { flywheel.run(targeter.flywheelSpeed) },
+            endCondition = {
+                val flywheelSpeed: Double = targeter.flywheelSpeed
+                flywheel.velocity in (flywheelSpeed - 50)..(flywheelSpeed + 75)
+            }
+        ).forTime(5000)
 
-    fun runFlywheel(): Command {
-        return register(newCommand(
+    val runFlywheel: Command
+        get() = newCommand(
             loop = {
                 flywheel.run(targeter.flywheelSpeed)
                 intakeFeeder.feedShooter()
@@ -79,30 +70,43 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
                 intakeFeeder.setPowers(0.0, 0.0)
             },
             endCondition = { false }
-        ))
-    }
+    )
 
     val isHiveUp: Boolean
         get() = camera.isHiveUp(follower.pose().y())
 
-    val startIntake: Command = register(instantCommand { intakeFeeder.setPowers(1.0) })
+    val startIntake: Command
+        get() = register(instantCommand { intakeFeeder.setPowers(1.0) })
 
-    val stopIntake: Command = register(instantCommand { intakeFeeder.setPowers(0.0) })
+    val stopIntake: Command
+        get() = register(instantCommand { intakeFeeder.setPowers(0.0) })
 
-    val lowerRamp: Command = register(instantCommand { ramp.lower() })
+    val lowerRamp: Command
+        get() = register(instantCommand { ramp.lower() })
 
-    val agitateRamp: Command = register(instantCommand { ramp.agitate() })
+    val agitateRamp: Command
+        get() = register(instantCommand { ramp.agitate() })
 
-    val raiseRamp: Command = register(instantCommand { ramp.raise() })
+    val raiseRamp: Command
+        get() = register(instantCommand { ramp.raise() })
 
-    val shoot = commandSequence {
-            windupFlywheel
-            runFlywheel().forTime(2000)
-        }
+    val shoot
+        get() = register(commandSequence {
+            register(windupFlywheel)
+            register(runFlywheel.forTime(2000))
+        })
+
+    fun waitFor(bool: BooleanSupplier): Command {
+        return register(waitUntil(bool))
+    }
+
+    fun wait(ms: Int): Command {
+        return register(waitMs(ms.toDouble()))
+    }
     //endregion
 
     //region Helper Functions
-    fun goto(path: Path): Command {
+    private fun buildGoto(path: Path): Command {
         val drive = follow(follower, path)
         val waits = PointArrayLoader.waitsFor(path)
         if (waits == null || !waits.any) return drive
@@ -111,13 +115,15 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         if (waits.beforeMs > 0) parts += waitMs(waits.beforeMs.toDouble())
         parts += drive
         if (waits.afterMs > 0) parts += waitMs(waits.afterMs.toDouble())
-        return register(sequential(*parts.toTypedArray()))
+        return sequential(*parts.toTypedArray())
     }
+
+    fun goto(path: Path): Command = register(buildGoto(path))
 
     fun gotoGroup(group: PointArrayLoader.Group): Command {
         val parts = ArrayList<Command>()
         if (group.waitBeforeMs > 0) parts += waitMs(group.waitBeforeMs.toDouble())
-        group.steps.forEach { parts += goto(it.path()) }
+        group.steps.forEach { parts += buildGoto(it.path()) }
         if (group.waitAfterMs > 0) parts += waitMs(group.waitAfterMs.toDouble())
         return register(sequential(*parts.toTypedArray()))
     }
@@ -130,7 +136,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
             if (g != null && g !== seq.getOrNull(i - 1)?.group && g.waitBeforeMs > 0) {
                 parts += waitMs(g.waitBeforeMs.toDouble())
             }
-            parts += goto(step.path())
+            parts += buildGoto(step.path())
             if (g != null && g !== seq.getOrNull(i + 1)?.group && g.waitAfterMs > 0) {
                 parts += waitMs(g.waitAfterMs.toDouble())
             }
@@ -138,26 +144,17 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         return register(sequential(*parts.toTypedArray()))
     }
 
-    fun waitFor(bool: BooleanSupplier): Command {
-        return register(waitUntil(bool))
-    }
-
-    fun wait(ms: Int): Command {
-        return register(waitMs(ms.toDouble()))
-    }
-
-    private val commandStack = ArrayDeque<MutableList<Command>>()
-
     fun <T : Command> register(command: T): T {
         commandStack.lastOrNull()?.add(command)
         return command
     }
 
-    fun commandSequence(block: () -> Unit): Command {
+    // Block has Automator as receiver, so waitUntil { } and goto(...) inside it resolve to these members
+    fun commandSequence(block: Automator.() -> Unit): Command {
         val collected = mutableListOf<Command>()
         commandStack.addLast(collected)
         try {
-            block()
+            this.block()
         } finally {
             commandStack.removeLast()
         }
@@ -187,10 +184,6 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
             .setEnd { end() }
     }
 
-    fun branch(vararg branches: Branch, elsePath: Command): Command {
-        return branches.firstOrNull { it.evaluate() }?.path ?: elsePath
-    }
-
     fun update() {
         follower.update()
         ramp.update()
@@ -198,6 +191,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         Scheduler.execute()
         turret.setAngle(targeter.aimValue)
         flywheel.update()
+        Telemetry.send()
     }
     //endregion
 
