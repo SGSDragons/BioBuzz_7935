@@ -30,77 +30,11 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
         }
 
         val err2: Command = a.instantCommand {
-            if (a.isHiveUp) {
-                Scheduler.schedule(
-                    a.shoot,
-                    a.log("Path", "Flower2Backup"),
-                    a.goto(auto["Flower2Backup"].path()),
-                    a.raiseRamp,
-                    a.stopIntake,
-                    a.log("Path", "Park"),
-                    a.goto(auto["Park"].path())
-                )
-            } else {
-                Scheduler.schedule(a.log("Path", "Flower2Backup"),
-                    a.goto(auto["Flower2Backup"].path()),
-                    a.raiseRamp,
-                    a.stopIntake,
-                    a.log("Path", "ErrShoot2"),
-                    a.goto(auto["ErrShoot2"].path()),
-                    a.shoot,
-                    a.log("Path", "AltPark"),
-                    a.goto(auto["AltPark"].path())
-                )
-            }
+           // error 2
         }
 
         sequence = sequential(
-            a.shoot,
-            a.log("Path", "Flower1"),
-            a.goto(auto["Flower1"].path()),
-            a.lowerRamp,
-            a.startIntake,
-            a.log("Path", "Flower1Pickup"),
-            a.goto(auto["Flower1Pickup"].path()).forTime(1000),
-            a.agitateRamp,
-            a.wait(2000),
-            a.log("Path", "Flower1Backup"),
-            a.goto(auto["Flower1Backup"].path()),
-            a.raiseRamp,
-            a.stopIntake,
-            a.instantCommand {
-                if (a.isHiveUp) {
-                    Scheduler.schedule(
-                            a.log("Path", "ErrShoot1"),
-                        a.goto(auto["ErrShoot1"].path()),
-                        a.shoot,
-                        a.log("Path", "ErrFlower2"),
-                        a.goto(auto["ErrFlower2"].path()),
-                        a.lowerRamp,
-                        a.startIntake,
-                        a.log("Path", "Flower2Pickup"),
-                        a.goto(auto["Flower2Pickup"].path()),
-                        a.agitateRamp,
-                        a.wait(2000),
-                        err2
-                    )
-                } else {
-                    Scheduler.schedule(
-                        a.log("Path", "Shoot"),
-                        a.goto(auto["Shoot"].path()),
-                        a.shoot,
-                        a.log("Path", "Flower2"),
-                        a.goto(auto["Flower2"].path()),
-                        a.lowerRamp,
-                        a.startIntake,
-                        a.log("Path", "Flower2Pickup"),
-                        a.goto(auto["Flower2Pickup"].path()).forTime(1000),
-                        a.agitateRamp,
-                        a.wait(2000),
-                        err2
-                    )
-                }
-            }
+            // Main
         )
     }
 

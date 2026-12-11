@@ -163,6 +163,11 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
             .setDone { true }
     }
 
+    fun gotoFromHere(step: PointArrayLoader.Step): Command =
+        com.pedropathing.ivy.commands.Commands.lazy {
+            follow(follower, step.pathFrom(follower.pose()))
+        }
+
     fun newCommand(
         start: () -> Unit = {},
         loop: () -> Unit = {},

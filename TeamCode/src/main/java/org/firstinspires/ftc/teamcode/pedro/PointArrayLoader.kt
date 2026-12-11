@@ -72,6 +72,7 @@ object PointArrayLoader {
         val waitBeforeName: String,
         val waitAfterName: String,
         private val build: () -> Path,
+        private val buildFrom: (Pose) -> Path,
     ) {
         /** The group this path belongs to in the visualizer, or null if it isn't in one. */
         var group: Group? = null
@@ -96,8 +97,17 @@ object PointArrayLoader {
         }
 
         /** Builds a fresh Path each time it is called, with all customizations applied. */
-        fun path(): Path {
-            var p = build()
+        fun path(): Path = finish(build())
+
+        /**
+         * Same destination and heading behavior, but starting from [start] (e.g. the robot's
+         * current pose): a straight line from there to this path's end point. Control points
+         * are dropped. [start] must be a real field pose, not run through the PoseFactory.
+         */
+        fun pathFrom(start: Pose): Path = finish(buildFrom(start))
+
+        private fun finish(built: Path): Path {
+            var p = built
             for (m in globalModifiers) p = m(p)
             for (m in groupModifiers) p = m(p)
             for (m in localModifiers) p = m(p)
@@ -358,17 +368,19 @@ object PointArrayLoader {
             val startPoseSeg = poseFactory.of(px, py, startDeg)
             val endPoseSeg = poseFactory.of(ex, ey, endDeg)
 
-            val build: () -> Path = {
+            fun make(from: Pose, via: List<Pose>): Path {
                 val geometry =
-                    if (controls.isEmpty()) Paths.line(startPoseSeg, endPoseSeg)
-                    else Paths.curve(startPoseSeg, *controls.toTypedArray(), endPoseSeg)
+                    if (via.isEmpty()) Paths.line(from, endPoseSeg)
+                    else Paths.curve(from, *via.toTypedArray(), endPoseSeg)
 
-                when (type) {
-                    "linear" -> geometry.linear(startPoseSeg, endPoseSeg)
+                return when (type) {
+                    "linear" -> geometry.linear(from, endPoseSeg)
                     "constant" -> geometry.constant(endPoseSeg)
                     else -> if (reverse) geometry.reverseTangent() else geometry.tangent()
                 }
             }
+            val build: () -> Path = { make(startPoseSeg, controls) }
+            val buildFrom: (Pose) -> Path = { from -> make(from, emptyList()) }
 
             val step = Step(
                 index = index,
@@ -378,6 +390,7 @@ object PointArrayLoader {
                 waitBeforeName = line.optString("waitBeforeName"),
                 waitAfterName = line.optString("waitAfterName"),
                 build = build,
+                buildFrom = buildFrom,
             )
 
             val owner = ownerOf[line.getString("id")]
@@ -407,6 +420,8 @@ object PointArrayLoader {
         val loader = PointArrayLoader::class.java.classLoader
         val stream = loader?.getResourceAsStream("$RESOURCE_DIR/$fileName")
             ?: loader?.getResourceAsStream("$RESOURCE_DIR/$fileName.pp.json")
+            ?: loader?.getResourceAsStream("$RESOURCE_DIR/$fileName.json")
+            ?: loader?.getResourceAsStream("$RESOURCE_DIR/$fileName.pp")
             ?: error("Path file not found on classpath: $RESOURCE_DIR/$fileName")
         return stream.bufferedReader().use { it.readText() }
     }

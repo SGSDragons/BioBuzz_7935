@@ -41,7 +41,7 @@ class Flywheel(hardwareMap: HardwareMap) {
     val velocity: Double get() = (lastLeftVelocity + lastRightVelocity) / 2
 
     fun run(speed: Double) {
-        if (kotlin.math.abs(targetSpeed - speed) > speedDeadband) {
+        if (kotlin.math.abs(targetSpeed - speed) > 2) {
             targetSpeed = speed
             leftMotor.velocity = speed
             rightMotor.velocity = speed
