@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose
 import com.pedropathing.math.Twist
 import com.pedropathing.math.Velocity
 import org.firstinspires.ftc.teamcode.utils.FieldDrawing
+import org.firstinspires.ftc.teamcode.utils.Telemetry
 
 class PlottingLocalizer(val pinpoint: Localizer): Localizer {
 
@@ -43,7 +44,10 @@ class PlottingLocalizer(val pinpoint: Localizer): Localizer {
 
     override fun update() {
         pinpoint.update()
-        FieldDrawing.updateBotPose(pinpoint.pose())
+        val pose = pose()?: return
+        Telemetry.put("RobotX") { pose.x() }
+        Telemetry.put("RobotY") { pose.y() }
+        FieldDrawing.updateBotPose(pose)
     }
 
     override fun reset() {
