@@ -36,7 +36,7 @@ class Flywheel(hardwareMap: HardwareMap) {
     val velocity: Double get() = (lastLeftVelocity + lastRightVelocity) / 2
 
     fun run(speed: Double) {
-        if (targetSpeed != speed) {
+        if (kotlin.math.abs(targetSpeed - speed) > speedDeadband) {
             targetSpeed = speed
             leftMotor.velocity = speed
             rightMotor.velocity = speed
@@ -44,16 +44,16 @@ class Flywheel(hardwareMap: HardwareMap) {
     }
 
     fun idle() {
+        targetSpeed = 0.0
         leftMotor.power = idlePower
         rightMotor.power = idlePower
     }
 
     fun atTargetSpeed(): Boolean {
         val error = targetSpeed - velocity
-        return -10.0 <= error && error < 25.0
+        return -readyBelow <= error && error < readyAbove
     }
-
-    fun stop() {
+    fun stop()  {
         targetSpeed = 0.0
         leftMotor.power = 0.0
         rightMotor.power = 0.0
@@ -82,5 +82,13 @@ class Flywheel(hardwareMap: HardwareMap) {
         @JvmField var LEFT_FORWARD: Boolean = true
         @JvmField var RIGHT_FORWARD: Boolean = true
         @JvmField var idlePower: Double = 0.5
+
+        @JvmField var readyBelow: Double = 10.0
+
+        @JvmField var readyAbove: Double = 25.0
+
+        @JvmField var speedDeadband: Double = 2.0
     }
 }
+
+
