@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
 import java.util.function.BooleanSupplier
 
 fun Command.forTime(ms: Int): Command = race(this, waitMs(ms.toDouble()))
-private var activeAutomator: Automator? = null
+var activeAutomator: Automator? = null
 fun Command.run() {
     activeAutomator?.scheduleWrapper(this)
 }
@@ -55,7 +55,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         turret.setAngle(targeter.aimValue)
     }
 
-    //region Commands
+    // region Commands
     fun scheduleWrapper(command: Command) {
         schedule(command)
     }

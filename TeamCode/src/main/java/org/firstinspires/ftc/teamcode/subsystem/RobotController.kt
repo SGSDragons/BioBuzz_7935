@@ -26,6 +26,8 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
     }
 
     fun update() {
+
+        // Backup button to run feeder regardless if the atSpeed fails
         if (operatorGamepad.left_trigger > 0.5) {
             intakeFeeder.feedShooter()
         } else if (operatorGamepad.left_bumper) {
