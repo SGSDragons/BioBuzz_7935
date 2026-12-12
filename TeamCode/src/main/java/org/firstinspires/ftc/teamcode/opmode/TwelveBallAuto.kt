@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.opmode
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
-import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
@@ -18,7 +17,8 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
     val nrm1: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoNrm1", poseFactory)
     val err1: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoErr1", poseFactory)
     val flower2: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoFlower2", poseFactory)
-    val err2: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoErr2", poseFactory)
+    //val err2: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoErr2", poseFactory)
+    // Err2 is no longer used
 
     private val parkStart = poseFactory.of(57.9692, 130.208, 90.0)
     private val park = poseFactory.of(11.3261, 116.582, 0.0)
@@ -33,16 +33,8 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
         a = Automator(hardwareMap, start.startPose, isRed)
 
         val flower2command: Command = a.instantCommand {
-            Scheduler.schedule(a.flowerIntake(flower2["Flower2Pickup"], flower2["Flower2Backup"], doShoot=a.isHiveUp, cycles=2))
-            if (a.isHiveUp) {
-                a.goto(park()).enqueue()
-            } else {
-                sequential(
-                    a.goto(err2["Shoot"].path()),
-                    a.shoot,
-                    a.goto(err2["Park"].path())
-                ).enqueue()
-            }
+            a.flowerIntake(flower2["Flower2Pickup"], flower2["Flower2Backup"], doShoot=a.isHiveUp, cycles=2).enqueue()
+            a.goto(park()).enqueue()
         }
 
         sequence = sequential(
@@ -51,23 +43,19 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
             a.flowerIntake(start["Flower1Pickup"], start["Flower1Backup"], doShoot=false, cycles=2),
             a.instantCommand {
                 if (a.isHiveUp) {
-                    Scheduler.schedule(
-                        sequential(
-                            a.goto(err1["Shoot"].path()),
-                            a.shoot,
-                            a.goto(err1["Flower2"].path()),
-                            flower2command
-                        )
-                    )
+                    sequential(
+                        a.goto(err1["Shoot"].path()),
+                        a.shoot,
+                        a.goto(err1["Flower2"].path()),
+                        flower2command
+                    ).enqueue()
                 } else {
-                    Scheduler.schedule(
-                        sequential(
-                            a.goto(nrm1["Shoot"].path()),
-                            a.shoot,
-                            a.goto(nrm1["Flower2"].path()),
-                            flower2command
-                        )
-                    )
+                    sequential(
+                        a.goto(nrm1["Shoot"].path()),
+                        a.shoot,
+                        a.goto(nrm1["Flower2"].path()),
+                        flower2command
+                    ).enqueue()
                 }
             }
         )

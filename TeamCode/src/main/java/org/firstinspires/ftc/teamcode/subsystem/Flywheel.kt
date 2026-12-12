@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.utils.Telemetry.put
 import java.util.concurrent.TimeoutException
+import kotlin.math.abs
 import kotlin.math.sqrt
 
 
@@ -48,7 +49,7 @@ class Flywheel(hardwareMap: HardwareMap) {
         }
 
         // If flywheel is at speed for more than 0.25 seconds
-        if (Math.abs(velocity - targetSpeed) <= errorTolerance) {
+        if (abs(velocity - targetSpeed) <= errorTolerance) {
             if (startTime == -1) {
                 startTime = System.currentTimeMillis().toInt()
             } else if (System.currentTimeMillis() - startTime >= speedTimeout) {
@@ -100,7 +101,7 @@ class Flywheel(hardwareMap: HardwareMap) {
         @JvmField var RIGHT_FORWARD: Boolean = true
         @JvmField var idlePower: Double = 0.5
         @JvmField var errorTolerance: Double = 50.0
-        @JvmField var speedTimeout: Double = 2500.0
+        @JvmField var speedTimeout: Int = 250
     }
 }
 
