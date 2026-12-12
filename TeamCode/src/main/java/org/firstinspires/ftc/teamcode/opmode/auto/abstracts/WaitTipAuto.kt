@@ -39,6 +39,7 @@ abstract class WaitTipAuto(val isRed: Boolean): OpMode() {
             race(
                 sequential(
                     waitUntil { a.isHiveUp },
+                    waitMs(1000.0),
                     a.shoot,
                     a.goto(auto["Flower"].path()),
                     a.flowerIntake(auto["Load"], auto["Backup"], doShoot=true)
