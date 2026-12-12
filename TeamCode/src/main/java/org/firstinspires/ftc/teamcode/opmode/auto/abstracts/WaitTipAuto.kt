@@ -44,7 +44,7 @@ abstract class WaitTipAuto(val isRed: Boolean): OpMode() {
                     a.goto(auto["Flower"].path()),
                     a.flowerIntake(auto["Load"], auto["Backup"], doShoot=true)
                 ),
-                waitMs(20000.0)
+                waitMs(27000.0)
             ),
             a.gotoFromHere(auto["Park"])
         )
