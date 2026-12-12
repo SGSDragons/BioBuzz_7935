@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedro
+package org.firstinspires.ftc.teamcode.utils
 
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
@@ -6,6 +6,9 @@ import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Collections
+import java.util.WeakHashMap
+import kotlin.collections.iterator
 
 /**
  * Loads a Pedro Pathing visualizer export at runtime.
@@ -42,7 +45,7 @@ import org.json.JSONObject
 object PointArrayLoader {
 
     /** Classpath directory (package path) that path files are read from. */
-    const val RESOURCE_DIR = "org/firstinspires/ftc/teamcode/pedro/paths"
+    const val RESOURCE_DIR = "routes"
 
     /** Wait info that travels with a built Path. */
     class Waits(
@@ -56,7 +59,7 @@ object PointArrayLoader {
 
     // Every Path built by Step.path() is remembered here so goto(path) can look its waits up.
     // Weak keys: entries disappear when the Path is garbage collected.
-    private val waitsByPath = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Path, Waits>())
+    private val waitsByPath = Collections.synchronizedMap(WeakHashMap<Path, Waits>())
 
     /** The path's OWN waits (not its group's), or null if it wasn't built by this loader. */
     fun waitsFor(path: Path): Waits? = waitsByPath[path]
@@ -155,7 +158,7 @@ object PointArrayLoader {
         fun path(index: Int): Path = get(index).path()
         fun path(name: String): Path = get(name).path()
 
-        /** All of the group's paths, as functions. */
+        /** All the group's paths, as functions. */
         val paths: Array<() -> Path> get() = Array(members.size) { members[it]::path }
 
         /** Apply a modifier to every path in this group. */

@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.Disabled
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import org.firstinspires.ftc.teamcode.pedro.Constants
-import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
+import org.firstinspires.ftc.teamcode.utils.PointArrayLoader
 import org.firstinspires.ftc.teamcode.utils.Automator
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 

@@ -6,7 +6,7 @@ import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
-import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
+import org.firstinspires.ftc.teamcode.utils.PointArrayLoader
 import org.firstinspires.ftc.teamcode.utils.Automator
 import org.firstinspires.ftc.teamcode.utils.enqueue
 
