@@ -1,10 +1,11 @@
-package org.firstinspires.ftc.teamcode.subsystem
+package org.firstinspires.ftc.teamcode.utils
 
 import com.pedropathing.api.Paths
 import com.pedropathing.follower.Follower
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
+import com.pedropathing.ivy.commands.Commands
 import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
@@ -14,7 +15,12 @@ import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
-import org.firstinspires.ftc.teamcode.utils.Telemetry
+import org.firstinspires.ftc.teamcode.subsystem.Camera
+import org.firstinspires.ftc.teamcode.subsystem.Flywheel
+import org.firstinspires.ftc.teamcode.subsystem.IntakeFeeder
+import org.firstinspires.ftc.teamcode.subsystem.Ramp
+import org.firstinspires.ftc.teamcode.subsystem.Targeter
+import org.firstinspires.ftc.teamcode.subsystem.Turret
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.reflect.KMutableProperty0
@@ -103,7 +109,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
     }
 
     fun gotoFromHere(step: PointArrayLoader.Step): Command =
-        com.pedropathing.ivy.commands.Commands.lazy {
+        Commands.lazy {
             follow(follower, step.pathFrom(follower.pose()))
         }
 

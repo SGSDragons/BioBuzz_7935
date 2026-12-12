@@ -7,8 +7,8 @@ import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
-import org.firstinspires.ftc.teamcode.subsystem.Automator
-import org.firstinspires.ftc.teamcode.subsystem.enqueue
+import org.firstinspires.ftc.teamcode.utils.Automator
+import org.firstinspires.ftc.teamcode.utils.enqueue
 
 abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
     val poseFactory: PoseFactory = PoseFactory.degrees().let {

@@ -2,12 +2,10 @@ package org.firstinspires.ftc.teamcode.opmode.auto.abstracts
 
 import com.pedropathing.api.Paths.*
 import com.pedropathing.api.PoseFactory
-import com.pedropathing.ivy.Command
-import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
-import org.firstinspires.ftc.teamcode.subsystem.Automator
-import org.firstinspires.ftc.teamcode.subsystem.enqueue
+import org.firstinspires.ftc.teamcode.utils.Automator
+import org.firstinspires.ftc.teamcode.utils.enqueue
 
 abstract class SimplyMoveAuto(val isRed: Boolean): OpMode() {
     val poseFactory: PoseFactory = PoseFactory.degrees().let {

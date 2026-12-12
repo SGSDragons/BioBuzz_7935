@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.Disabled
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.utils.Telemetry
-import org.firstinspires.ftc.teamcode.subsystem.Automator
-import org.firstinspires.ftc.teamcode.subsystem.enqueue
+import org.firstinspires.ftc.teamcode.utils.Automator
+import org.firstinspires.ftc.teamcode.utils.enqueue
 
 @Autonomous(name = "Blue Automator Test", group = "Test")
 @Disabled

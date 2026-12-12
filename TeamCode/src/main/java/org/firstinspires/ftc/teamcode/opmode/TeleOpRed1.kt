@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.opmode
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import org.firstinspires.ftc.teamcode.subsystem.RobotController
+import org.firstinspires.ftc.teamcode.utils.RobotController
 
 
 @TeleOp(name = "Red TeleOp 1")

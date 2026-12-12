@@ -1,30 +1,17 @@
 package org.firstinspires.ftc.teamcode.opmode.tests
 
-import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
-import com.pedropathing.follower.Follower
 import com.pedropathing.ivy.Command
-import com.pedropathing.ivy.CommandBuilder
-import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
-import com.pedropathing.ivy.commands.Commands
 import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.sequential
-import com.pedropathing.ivy.pedro.PedroCommands.follow
-import com.pedropathing.math.Pose
-import com.pedropathing.paths.Path
-import com.pedropathing.paths.interpolator.Interpolator
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.Disabled
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
-import org.firstinspires.ftc.teamcode.subsystem.Automator
-import org.firstinspires.ftc.teamcode.subsystem.forTime
+import org.firstinspires.ftc.teamcode.utils.Automator
 import org.firstinspires.ftc.teamcode.utils.Telemetry
-import kotlin.math.cos
-import kotlin.math.sin
 
 @Autonomous(name = "TwelveBallAutoExperimental", group = "Test")
 @Disabled

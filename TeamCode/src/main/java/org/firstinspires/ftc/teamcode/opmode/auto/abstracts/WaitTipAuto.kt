@@ -9,8 +9,8 @@ import com.pedropathing.ivy.groups.Groups.sequential
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
-import org.firstinspires.ftc.teamcode.subsystem.Automator
-import org.firstinspires.ftc.teamcode.subsystem.enqueue
+import org.firstinspires.ftc.teamcode.utils.Automator
+import org.firstinspires.ftc.teamcode.utils.enqueue
 
 abstract class WaitTipAuto(val isRed: Boolean): OpMode() {
 
