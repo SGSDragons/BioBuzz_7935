@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmode
+package org.firstinspires.ftc.teamcode.opmode.tests
 
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
@@ -8,6 +8,7 @@ import com.pedropathing.ivy.commands.Commands.waitUntil
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import com.qualcomm.robotcore.eventloop.opmode.Disabled
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
@@ -15,6 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystem.Automator
 import org.firstinspires.ftc.teamcode.subsystem.enqueue
 
 @Autonomous(name = "Simple Sage")
+@Disabled
 class SimpleSageAuto: OpMode() {
     val isRed: Boolean = true
 

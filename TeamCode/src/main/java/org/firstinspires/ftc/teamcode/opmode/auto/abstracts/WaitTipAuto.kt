@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmode
+package org.firstinspires.ftc.teamcode.opmode.auto.abstracts
 
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
