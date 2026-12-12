@@ -1,0 +1,56 @@
+package org.firstinspires.ftc.teamcode.opmode
+
+import com.pedropathing.api.PoseFactory
+import com.pedropathing.ivy.Command
+import com.pedropathing.ivy.commands.Commands.waitUntil
+import com.pedropathing.ivy.groups.Groups.race
+import com.pedropathing.ivy.groups.Groups.sequential
+import com.qualcomm.robotcore.eventloop.opmode.OpMode
+import org.firstinspires.ftc.teamcode.pedro.Constants
+import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
+import org.firstinspires.ftc.teamcode.subsystem.Automator
+import org.firstinspires.ftc.teamcode.subsystem.enqueue
+
+abstract class WaitTipAuto(val isRed: Boolean): OpMode() {
+
+    val poseFactory: PoseFactory = PoseFactory.degrees().let {
+        if (!isRed) {
+            it.mirrorAroundPoint(70.75, 70.75)
+        } else {
+            it
+        }
+    }
+
+    val auto = PointArrayLoader.load("WaitTipAuto", poseFactory).also {
+        it.customize("Load") { path ->
+            path.with(
+                Constants.foresightConfig.maxPathSpeed.at(20.0)
+            )
+        }
+    }
+    lateinit var a: Automator
+    lateinit var sequence: Command
+
+    override fun init() {
+        a = Automator(hardwareMap, auto.startPose, isRed)
+
+        sequence = sequential(
+            race(
+                waitUntil { a.isHiveUp },
+                a.shoot,
+                a.goto(auto["Flower"].path()),
+                a.flowerIntake(auto["Load"], auto["Backup"], doShoot=true)
+            ),
+            a.gotoFromHere(auto["Park"])
+        )
+    }
+
+    override fun start() {
+        sequence.enqueue()
+    }
+
+    override fun loop() {
+        a.update()
+    }
+
+}

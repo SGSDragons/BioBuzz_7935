@@ -2,13 +2,14 @@ package org.firstinspires.ftc.teamcode.opmode.tests
 
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
+import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.Disabled
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.subsystem.Automator
-import org.firstinspires.ftc.teamcode.subsystem.run
+import org.firstinspires.ftc.teamcode.subsystem.enqueue
 
 @Autonomous(name = "Blue Automator Test", group = "Test")
 @Disabled
@@ -22,7 +23,7 @@ class AutoBlueTest: OpMode() {
 
     fun path1(): Path = Paths.curve(start, path1Control1, path1).linear(start, path1)
 
-    val schedule = automator.commandSequence(
+    val schedule = sequential(
         automator.shoot,
         automator.goto(path1())
     )
@@ -32,7 +33,7 @@ class AutoBlueTest: OpMode() {
     }
 
     override fun start() {
-        schedule.run()
+        schedule.enqueue()
     }
 
     override fun loop() {

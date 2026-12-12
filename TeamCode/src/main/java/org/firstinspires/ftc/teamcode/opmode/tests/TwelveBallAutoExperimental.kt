@@ -8,6 +8,7 @@ import com.pedropathing.ivy.CommandBuilder
 import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
 import com.pedropathing.ivy.commands.Commands
+import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.pedropathing.math.Pose
@@ -52,7 +53,7 @@ class TwelveBallAutoExperimental : LinearOpMode() {
         a.startIntake,
         a.goto(auto["PrepFlowerPickup1"].path()),
         a.lowerRamp,
-        a.concurrentCommand(
+        parallel(
             a.goto(auto["FlowerPickup1"].path()),
             a.agitateRamp
         ),
@@ -68,7 +69,7 @@ class TwelveBallAutoExperimental : LinearOpMode() {
         a.startIntake,
         a.goto(auto["PrepFlowerPickup2"].path()),
         a.lowerRamp,
-        a.concurrentCommand(
+        sequential(
             a.goto(auto["FlowerPickup2"].path()),
             a.agitateRamp
         ),

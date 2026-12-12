@@ -1,12 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystem
 
+import com.pedropathing.api.Paths
 import com.pedropathing.follower.Follower
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.Scheduler
 import com.pedropathing.ivy.Scheduler.schedule
 import com.pedropathing.ivy.commands.Commands.waitMs
-import com.pedropathing.ivy.commands.Commands.waitUntil
-import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
@@ -16,12 +15,13 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.pedro.Constants
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
 import org.firstinspires.ftc.teamcode.utils.Telemetry
-import java.util.function.BooleanSupplier
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.reflect.KMutableProperty0
 
 fun Command.forTime(ms: Int): Command = race(this, waitMs(ms.toDouble()))
 var activeAutomator: Automator? = null
-fun Command.run() {
+fun Command.enqueue() {
     activeAutomator?.scheduleWrapper(this)
 }
 
@@ -82,18 +82,11 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
 
     val raiseRamp: Command = instantCommand { ramp.raise() }
 
-    val shoot: Command = commandSequence(
+    val shoot: Command = sequential(
+        instantCommand { follower.stop() },
         windupFlywheel,
         runFlywheel.forTime(2000)
     )
-
-    fun waitFor(bool: BooleanSupplier): Command {
-        return waitUntil(bool)
-    }
-
-    fun wait(ms: Int): Command {
-        return waitMs(ms.toDouble())
-    }
     //endregion
 
     //region Helper Functions
@@ -106,36 +99,13 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         if (waits.beforeMs > 0) parts += waitMs(waits.beforeMs.toDouble())
         parts += drive
         if (waits.afterMs > 0) parts += waitMs(waits.afterMs.toDouble())
-        return commandSequence(*parts.toTypedArray())
+        return sequential(*parts.toTypedArray())
     }
 
-    fun gotoName(name: String, auto: PointArrayLoader.Loaded): Command {
-        return goto(auto[name].path())
-    }
-
-    fun gotoGroup(group: PointArrayLoader.Group): Command {
-        val parts = ArrayList<Command>()
-        if (group.waitBeforeMs > 0) parts += waitMs(group.waitBeforeMs.toDouble())
-        group.steps.forEach { parts += goto(it.path()) }
-        if (group.waitAfterMs > 0) parts += waitMs(group.waitAfterMs.toDouble())
-        return commandSequence(*parts.toTypedArray())
-    }
-
-    fun runSequence(auto: PointArrayLoader.Loaded): Command {
-        val seq = auto.sequence
-        val parts = ArrayList<Command>()
-        for ((i, step) in seq.withIndex()) {
-            val g = step.group
-            if (g != null && g !== seq.getOrNull(i - 1)?.group && g.waitBeforeMs > 0) {
-                parts += waitMs(g.waitBeforeMs.toDouble())
-            }
-            parts += goto(step.path())
-            if (g != null && g !== seq.getOrNull(i + 1)?.group && g.waitAfterMs > 0) {
-                parts += waitMs(g.waitAfterMs.toDouble())
-            }
+    fun gotoFromHere(step: PointArrayLoader.Step): Command =
+        com.pedropathing.ivy.commands.Commands.lazy {
+            follow(follower, step.pathFrom(follower.pose()))
         }
-        return commandSequence(*parts.toTypedArray())
-    }
 
     fun log(key: String, value: Any): Command {
         return instantCommand {
@@ -149,12 +119,29 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         }
     }
 
-    fun commandSequence(vararg commands: Command): Command {
-        return sequential(*commands)
-    }
+    fun flowerIntake(approachPath: PointArrayLoader.Step, exitPath: PointArrayLoader.Step, doShoot: Boolean, cycles: Int = 3): Command {
+        val sequence = mutableListOf<Command>()
+        sequence += lowerRamp
+        sequence += waitMs(250.0)
+        sequence += startIntake
+        sequence += goto(approachPath.path()).forTime(1000)
 
-    fun concurrentCommand(vararg commands: Command): Command {
-        return parallel(*commands)
+        sequence += agitateRamp
+        sequence += waitMs(250.0)
+        sequence += lowerRamp
+
+        repeat(cycles) {
+            sequence += reverseForward(approachPath.path().endPose(), 3.0, 0.0).forTime(1000)
+        }
+
+        if (doShoot) {
+            sequence += shoot
+        }
+        sequence += goto(exitPath.path())
+        sequence += raiseRamp
+        sequence += stopIntake
+        return sequential(*sequence.toTypedArray())
+
     }
 
     fun instantCommand(op: () -> Unit): Command {
@@ -162,11 +149,6 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
             .setStart { op() }
             .setDone { true }
     }
-
-    fun gotoFromHere(step: PointArrayLoader.Step): Command =
-        com.pedropathing.ivy.commands.Commands.lazy {
-            follow(follower, step.pathFrom(follower.pose()))
-        }
 
     fun newCommand(
         start: () -> Unit = {},
@@ -191,5 +173,22 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         Telemetry.send()
     }
     //endregion
+
+    fun reverseForward(startPose: Pose, reverse: Double, strafe: Double): Command {
+        val heading = startPose.heading() // radians in Pedro's coordinate system
+
+        // Step backward along (-cos(heading), -sin(heading)) so it works for any pose
+        val reversePose = Pose(
+            startPose.x() - reverse * cos(heading) - strafe * sin(heading),
+            startPose.y() - reverse * sin(heading) + strafe * cos(heading),
+            heading
+        )
+
+        val reversePath = Paths.line(startPose, reversePose).constant(heading)
+        val forwardPath = Paths.line(reversePose, startPose).constant(heading)
+
+        return goto(Paths.path(reversePath, forwardPath))
+    }
+
 
 }

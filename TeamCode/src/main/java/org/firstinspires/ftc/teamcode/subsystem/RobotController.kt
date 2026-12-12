@@ -46,7 +46,7 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
             Flywheel.kF = maxOf(Flywheel.kF - 0.2, 13.0)
             flywheel.reconfigure()
         } else if (operatorGamepad.dpadLeftWasPressed() || operatorGamepad.dpadRightWasPressed()) {
-            Flywheel.kF = 14.0
+            Flywheel.kF = Flywheel.defaultKF
             flywheel.reconfigure()
         }
 

@@ -4,13 +4,15 @@ import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.Scheduler
+import com.pedropathing.ivy.commands.Commands.waitUntil
+import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
 import org.firstinspires.ftc.teamcode.subsystem.Automator
-import org.firstinspires.ftc.teamcode.subsystem.run
+import org.firstinspires.ftc.teamcode.subsystem.enqueue
 
 @Autonomous(name = "Simple Sage")
 class SimpleSageAuto: OpMode() {
@@ -42,8 +44,8 @@ class SimpleSageAuto: OpMode() {
 
         val tooLong: Command = a.instantCommand { a.goto(emergencyPark()) }
 
-        path = a.commandSequence(
-            a.waitFor { a.isHiveUp || timer.milliseconds() > 20000 },
+        path = sequential(
+            waitUntil { a.isHiveUp || timer.milliseconds() > 20000 },
             a.instantCommand {
                 if (a.isHiveUp) {
                     Scheduler.schedule(
@@ -61,7 +63,7 @@ class SimpleSageAuto: OpMode() {
 
     override fun start() {
         timer.reset()
-        path.run()
+        path.enqueue()
     }
 
     override fun loop() {
