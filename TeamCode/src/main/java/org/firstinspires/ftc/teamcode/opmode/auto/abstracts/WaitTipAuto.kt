@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmode.auto.abstracts
 
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
+import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.commands.Commands.waitUntil
 import com.pedropathing.ivy.groups.Groups.race
 import com.pedropathing.ivy.groups.Groups.sequential
@@ -36,10 +37,13 @@ abstract class WaitTipAuto(val isRed: Boolean): OpMode() {
 
         sequence = sequential(
             race(
-                waitUntil { a.isHiveUp },
-                a.shoot,
-                a.goto(auto["Flower"].path()),
-                a.flowerIntake(auto["Load"], auto["Backup"], doShoot=true)
+                sequential(
+                    waitUntil { a.isHiveUp },
+                    a.shoot,
+                    a.goto(auto["Flower"].path()),
+                    a.flowerIntake(auto["Load"], auto["Backup"], doShoot=true)
+                ),
+                waitMs(20000.0)
             ),
             a.gotoFromHere(auto["Park"])
         )
