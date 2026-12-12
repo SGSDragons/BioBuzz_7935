@@ -15,10 +15,10 @@ import org.firstinspires.ftc.teamcode.subsystem.enqueue
 abstract class WaitTipAuto(val isRed: Boolean): OpMode() {
 
     val poseFactory: PoseFactory = PoseFactory.degrees().let {
-        if (!isRed) {
-            it.mirrorAroundPoint(70.75, 70.75)
-        } else {
+        if (isRed) {
             it
+        } else {
+            it.mirrorAroundPoint(70.75, 70.75)
         }
     }
 

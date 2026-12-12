@@ -10,7 +10,13 @@ import org.firstinspires.ftc.teamcode.subsystem.Automator
 import org.firstinspires.ftc.teamcode.subsystem.enqueue
 
 abstract class SimplyMoveAuto(val isRed: Boolean): OpMode() {
-    private val poseFactory = PoseFactory.degrees()
+    val poseFactory: PoseFactory = PoseFactory.degrees().let {
+        if (isRed) {
+            it
+        } else {
+            it.mirrorAroundPoint(70.75, 70.75)
+        }
+    }
 
     private val simple = poseFactory.of(15.5461, 133.7975, 90.0)
     private val park = poseFactory.of(7.5618, 114.2464, 0.0)

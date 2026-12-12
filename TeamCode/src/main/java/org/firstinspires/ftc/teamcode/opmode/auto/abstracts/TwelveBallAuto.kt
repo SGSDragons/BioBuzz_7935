@@ -11,7 +11,13 @@ import org.firstinspires.ftc.teamcode.subsystem.Automator
 import org.firstinspires.ftc.teamcode.subsystem.enqueue
 
 abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
-    val poseFactory: PoseFactory = PoseFactory.degrees()
+    val poseFactory: PoseFactory = PoseFactory.degrees().let {
+        if (isRed) {
+            it
+        } else {
+            it.mirrorAroundPoint(70.75, 70.75)
+        }
+    }
 
     val start: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoStart", poseFactory)
     val nrm1: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoNrm1", poseFactory)
