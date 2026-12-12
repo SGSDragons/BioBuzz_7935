@@ -40,3 +40,27 @@ android {
 dependencies {
     implementation project(':FtcRobotController')
 }
+
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+tasks.register('gitAutoCommit', Exec) {
+    workingDir rootDir
+
+    // Formats like: "Sat, Dec 12, 15:47" (use "EEE, MMM d, h:mm" for 12-hour without AM/PM)
+    def formatter = DateTimeFormatter.ofPattern("EEE, MMM d, h:mm", Locale.ENGLISH)
+    def timestamp = LocalDateTime.now().format(formatter)
+    def commitMessage = "Robot ${timestamp}"
+
+    ignoreExitValue = true
+
+    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+        commandLine 'cmd', '/c', "git add -A && git commit -m \"${commitMessage}\""
+    } else {
+        commandLine 'sh', '-c', "git add -A && git commit -m '${commitMessage}'"
+    }
+}
+
+tasks.matching { it.name == 'assembleDebug' }.configureEach {
+    finalizedBy 'gitAutoCommit'
+}
