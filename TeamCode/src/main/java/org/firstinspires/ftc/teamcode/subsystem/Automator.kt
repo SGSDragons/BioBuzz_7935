@@ -137,7 +137,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         if (doShoot) {
             sequence += shoot
         }
-        sequence += goto(exitPath.path())
+        sequence += goto(exitPath.path()).forTime(3000)
         sequence += raiseRamp
         sequence += stopIntake
         return sequential(*sequence.toTypedArray())
