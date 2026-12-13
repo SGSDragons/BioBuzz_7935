@@ -28,6 +28,7 @@ fun Command.enqueue() {
 class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolean) {
 
     //region Class Definitions
+    private val bulkCache = BulkCache(hardwareMap)
     val follower: Follower = Constants.create(hardwareMap).also { it.setPose(start) }
     val targeter: Targeter = Targeter(follower, isRed)
     val flywheel: Flywheel = Flywheel(hardwareMap)
@@ -164,6 +165,7 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
     }
 
     fun update() {
+        bulkCache.clear()
         follower.update()
         ramp.update()
         camera.update()

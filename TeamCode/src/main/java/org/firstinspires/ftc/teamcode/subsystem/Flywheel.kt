@@ -16,15 +16,15 @@ class Flywheel(hardwareMap: HardwareMap) {
     private val leftMotor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, "leftshooter")
     private val rightMotor: DcMotorEx = hardwareMap.get(DcMotorEx::class.java, "rightshooter")
     private var targetSpeed = 0.0
-    private var lastLeftVelocity = 0.0
-    private var lastRightVelocity = 0.0
+    private var closedLoop = true // init() switches to open loop, forcing the first mode write
 
     private var startTime: Int = -1;
     var atSpeed = false;
 
     init {
-        leftMotor.mode = DcMotor.RunMode.RUN_USING_ENCODER
-        rightMotor.mode = DcMotor.RunMode.RUN_USING_ENCODER
+        setClosedLoop(false)
+        leftMotor.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
+        rightMotor.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.FLOAT
 
         leftMotor.direction = if (LEFT_FORWARD) DcMotorSimple.Direction.FORWARD else DcMotorSimple.Direction.REVERSE
         rightMotor.direction = if (RIGHT_FORWARD) DcMotorSimple.Direction.FORWARD else DcMotorSimple.Direction.REVERSE
@@ -37,10 +37,23 @@ class Flywheel(hardwareMap: HardwareMap) {
         rightMotor.setVelocityPIDFCoefficients(kP, kI, kD, kF)
     }
 
-    // Use cached values recorded on update to avoid many slow velocity requests
-    val velocity: Double get() = (lastLeftVelocity + lastRightVelocity) / 2
+    val velocity: Double get() = (leftMotor.velocity + rightMotor.velocity) / 2
+
+    // RUN_USING_ENCODER = firmware velocity control; RUN_WITHOUT_ENCODER = open-loop power
+    // (encoders still report velocity), so a stopped flywheel coasts instead of braking to 0 velocity.
+    private fun setClosedLoop(enabled: Boolean) {
+        if (enabled == closedLoop) return
+        val mode = if (enabled) DcMotor.RunMode.RUN_USING_ENCODER else DcMotor.RunMode.RUN_WITHOUT_ENCODER
+        leftMotor.mode = mode
+        rightMotor.mode = mode
+        closedLoop = enabled
+    }
 
     fun run(speed: Double) {
+        if (!closedLoop) {
+            setClosedLoop(true)
+            targetSpeed = 0.0 // force the velocity command below to be re-sent
+        }
         if (kotlin.math.abs(targetSpeed - speed) > 2) {
             targetSpeed = speed
             leftMotor.velocity = speed
@@ -60,15 +73,9 @@ class Flywheel(hardwareMap: HardwareMap) {
         }
     }
 
-    fun idle() {
-        leftMotor.power = idlePower
-        rightMotor.power = idlePower
-        atSpeed = false
-        startTime = -1
-    }
-
     fun stop() {
         targetSpeed = 0.0
+        setClosedLoop(false)
         leftMotor.power = 0.0
         rightMotor.power = 0.0
         atSpeed = false
@@ -80,12 +87,12 @@ class Flywheel(hardwareMap: HardwareMap) {
             reconfigure()
         }
 
-        lastLeftVelocity = leftMotor.velocity
-        lastRightVelocity = rightMotor.velocity
+        val leftVelocity = leftMotor.velocity
+        val rightVelocity = rightMotor.velocity
 
         put("flywheel/target") { targetSpeed }
-        put("flywheel/left/velocity") { lastLeftVelocity }
-        put("flywheel/right/velocity") { lastRightVelocity }
+        put("flywheel/left/velocity") { leftVelocity }
+        put("flywheel/right/velocity") { rightVelocity }
         put("flywheel/averageVelocity") { velocity }
     }
 
@@ -98,7 +105,6 @@ class Flywheel(hardwareMap: HardwareMap) {
         @JvmField var kD: Double = 0.0
         @JvmField var LEFT_FORWARD: Boolean = true
         @JvmField var RIGHT_FORWARD: Boolean = true
-        @JvmField var idlePower: Double = 0.5
         @JvmField var errorTolerance: Double = 50.0
         @JvmField var speedTimeout: Double = 2500.0
     }
