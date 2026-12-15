@@ -50,29 +50,34 @@ import java.time.format.DateTimeFormatter
 tasks.register('gitAutoCommit', Exec) {
     workingDir rootDir
 
-    // Evaluate during configuration time, NOT inside onlyIf
-    def isAssembleDebugRequested = gradle.startParameter.taskNames.any { task ->
-        task.equalsIgnoreCase(':TeamCode:assembleDebug') || task.equalsIgnoreCase('assembleDebug')
+    // Check if installDebug was requested
+    def isInstallDebugRequested = gradle.startParameter.taskNames.any { task ->
+        task.equalsIgnoreCase(':TeamCode:installDebug') || task.equalsIgnoreCase('installDebug')
     }
 
-    // Only capture the plain boolean inside the execution-time closure
     onlyIf {
-        isAssembleDebugRequested
+        isInstallDebugRequested
     }
 
-    def formatter = DateTimeFormatter.ofPattern('EEE, MMM d, HH:mm', Locale.ENGLISH)
-    def timestamp = LocalDateTime.now().format(formatter)
-    def commitMessage = "Robot ${timestamp}"
+    // Generate timestamp dynamically at execution time
+    notCompatibleWithConfigurationCache("Generates dynamic timestamp and checks robot connection")
 
     ignoreExitValue = true
 
-    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
-        commandLine 'cmd', '/c', "git add -A && git commit -m \"${commitMessage}\""
-    } else {
-        commandLine 'sh', '-c', "git add -A && git commit -m '${commitMessage}'"
+    doFirst {
+        def formatter = DateTimeFormatter.ofPattern('EEE, MMM d, HH:mm', Locale.ENGLISH)
+        def timestamp = LocalDateTime.now().format(formatter)
+        def commitMessage = "Robot ${timestamp}"
+
+        if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+            commandLine 'cmd', '/c', "git add -A && git commit -m \"${commitMessage}\""
+        } else {
+            commandLine 'sh', '-c', "git add -A && git commit -m '${commitMessage}'"
+        }
     }
 }
 
-tasks.matching { it.name == 'assembleDebug' }.configureEach {
+// Attach to installDebug instead of assembleDebug
+tasks.matching { it.name == 'installDebug' }.configureEach {
     finalizedBy 'gitAutoCommit'
 }
