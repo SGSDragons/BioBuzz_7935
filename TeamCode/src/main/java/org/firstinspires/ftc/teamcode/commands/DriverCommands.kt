@@ -4,7 +4,7 @@ import com.pedropathing.follower.Follower
 import com.pedropathing.follower.ManualDrive
 import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.hardware.Gamepad
-import org.firstinspires.ftc.teamcode.subsystem.FieldPoints
+import org.firstinspires.ftc.teamcode.utils.FieldPoints
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import kotlin.math.abs
 

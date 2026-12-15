@@ -1,7 +1,7 @@
-package org.firstinspires.ftc.teamcode.opmode
+package org.firstinspires.ftc.teamcode.opmode.auto
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
-import com.qualcomm.robotcore.eventloop.opmode.Disabled
+import org.firstinspires.ftc.teamcode.opmode.auto.abstracts.TwelveBallAuto
 
 @Autonomous(name = "Blue 12 Ball", group = "Autonomous")
 class Blue12BallAuto : TwelveBallAuto(false)

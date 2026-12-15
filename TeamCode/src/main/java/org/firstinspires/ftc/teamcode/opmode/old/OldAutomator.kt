@@ -16,7 +16,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.pedro.Constants
-import org.firstinspires.ftc.teamcode.pedro.PointArrayLoader
+import org.firstinspires.ftc.teamcode.utils.PointArrayLoader
 import org.firstinspires.ftc.teamcode.subsystem.Flywheel
 import org.firstinspires.ftc.teamcode.subsystem.Ramp
 import org.firstinspires.ftc.teamcode.subsystem.Targeter

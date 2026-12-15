@@ -1,13 +1,16 @@
-package org.firstinspires.ftc.teamcode.subsystem
+package org.firstinspires.ftc.teamcode.utils
 
 import com.pedropathing.follower.Follower
 import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.hardware.Gamepad
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.commands.DriverCommands
-import org.firstinspires.ftc.teamcode.utils.Telemetry
 import org.firstinspires.ftc.teamcode.pedro.Constants
-import org.firstinspires.ftc.teamcode.utils.AudioPlayer
+import org.firstinspires.ftc.teamcode.subsystem.Flywheel
+import org.firstinspires.ftc.teamcode.subsystem.IntakeFeeder
+import org.firstinspires.ftc.teamcode.subsystem.Ramp
+import org.firstinspires.ftc.teamcode.subsystem.Targeter
+import org.firstinspires.ftc.teamcode.subsystem.Turret
 
 class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, val hardwareMap: HardwareMap, val isRed: Boolean) {
     private val follower: Follower = Constants.create(hardwareMap)
