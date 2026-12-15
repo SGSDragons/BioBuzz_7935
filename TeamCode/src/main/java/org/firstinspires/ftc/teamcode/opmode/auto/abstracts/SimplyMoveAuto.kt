@@ -20,7 +20,7 @@ abstract class SimplyMoveAuto(val isRed: Boolean): OpMode() {
     private val park = poseFactory.of(7.5618, 114.2464, 0.0)
     private val parkControl1 = poseFactory.of(19.7777, 110.008, 0.0)
 
-    fun Park(): Path = curve(simple, parkControl1, park).linear(simple, park)
+    fun park(): Path = curve(simple, parkControl1, park).linear(simple, park)
 
     lateinit var a: Automator
 
@@ -29,7 +29,7 @@ abstract class SimplyMoveAuto(val isRed: Boolean): OpMode() {
     }
 
     override fun start() {
-        a.goto(Park()).enqueue()
+        a.goto(park()).enqueue()
     }
 
     override fun loop() {

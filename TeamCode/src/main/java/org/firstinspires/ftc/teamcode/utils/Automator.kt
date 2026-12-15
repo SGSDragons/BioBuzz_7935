@@ -118,12 +118,6 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         }
     }
 
-    fun <T> setVar(prop: KMutableProperty0<T>, value: T): Command {
-        return instantCommand {
-            prop.set(value)
-        }
-    }
-
     fun flowerIntake(approachPath: PointArrayLoader.Step, exitPath: PointArrayLoader.Step, doShoot: Boolean, cycles: Int = 3): Command {
         val sequence = mutableListOf<Command>()
         sequence += lowerRamp
@@ -147,6 +141,22 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         sequence += stopIntake
         return sequential(*sequence.toTypedArray())
 
+    }
+
+    fun reverseForward(startPose: Pose, reverse: Double, strafe: Double): Command {
+        val heading = startPose.heading() // radians in Pedro's coordinate system
+
+        // Step backward along (-cos(heading), -sin(heading)) so it works for any pose
+        val reversePose = Pose(
+            startPose.x() - reverse * cos(heading) - strafe * sin(heading),
+            startPose.y() - reverse * sin(heading) + strafe * cos(heading),
+            heading
+        )
+
+        val reversePath = Paths.line(startPose, reversePose).constant(heading)
+        val forwardPath = Paths.line(reversePose, startPose).constant(heading)
+
+        return goto(Paths.path(reversePath, forwardPath))
     }
 
     fun instantCommand(op: () -> Unit): Command {
@@ -178,22 +188,4 @@ class Automator(val hardwareMap: HardwareMap, val start: Pose, val isRed: Boolea
         Telemetry.send()
     }
     //endregion
-
-    fun reverseForward(startPose: Pose, reverse: Double, strafe: Double): Command {
-        val heading = startPose.heading() // radians in Pedro's coordinate system
-
-        // Step backward along (-cos(heading), -sin(heading)) so it works for any pose
-        val reversePose = Pose(
-            startPose.x() - reverse * cos(heading) - strafe * sin(heading),
-            startPose.y() - reverse * sin(heading) + strafe * cos(heading),
-            heading
-        )
-
-        val reversePath = Paths.line(startPose, reversePose).constant(heading)
-        val forwardPath = Paths.line(reversePose, startPose).constant(heading)
-
-        return goto(Paths.path(reversePath, forwardPath))
-    }
-
-
 }

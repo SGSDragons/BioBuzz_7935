@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmode.auto.abstracts
 
+import android.content.Context
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Command
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
-import org.firstinspires.ftc.teamcode.utils.PointArrayLoader
 import org.firstinspires.ftc.teamcode.utils.Automator
+import org.firstinspires.ftc.teamcode.utils.PointArrayLoader
 import org.firstinspires.ftc.teamcode.utils.enqueue
 
 abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
@@ -19,10 +20,10 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
         }
     }
 
-    val start: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoStart", poseFactory)
-    val nrm1: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoNrm1", poseFactory)
-    val err1: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoErr1", poseFactory)
-    val flower2: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoFlower2", poseFactory)
+    lateinit var start: PointArrayLoader.Loaded
+    lateinit var nrm1: PointArrayLoader.Loaded
+    lateinit var err1: PointArrayLoader.Loaded
+    lateinit var flower2: PointArrayLoader.Loaded
     //val err2: PointArrayLoader.Loaded = PointArrayLoader.load("12BallAutoErr2", poseFactory)
     // Err2 is no longer used
 
@@ -36,6 +37,12 @@ abstract class TwelveBallAuto(val isRed: Boolean) : OpMode() {
     lateinit var sequence: Command
 
     override fun init() {
+        val context: Context = hardwareMap.appContext
+        start = PointArrayLoader.load("12BallAutoStart", poseFactory, context)
+        nrm1 = PointArrayLoader.load("12BallAutoNrm1", poseFactory, context)
+        err1 = PointArrayLoader.load("12BallAutoErr1", poseFactory, context)
+        flower2 = PointArrayLoader.load("12BallAutoFlower2", poseFactory, context)
+
         a = Automator(hardwareMap, start.startPose, isRed)
 
         val flower2command: Command = a.instantCommand {
