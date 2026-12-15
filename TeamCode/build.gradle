@@ -70,9 +70,9 @@ tasks.register('gitAutoCommit', Exec) {
         def commitMessage = "Robot ${timestamp}"
 
         if (System.getProperty('os.name').toLowerCase().contains('windows')) {
-            commandLine 'cmd', '/c', "git add -A && git commit -m \"${commitMessage}\""
+            commandLine 'cmd', '/c', "git add -u && git commit -m \"${commitMessage}\""
         } else {
-            commandLine 'sh', '-c', "git add -A && git commit -m '${commitMessage}'"
+            commandLine 'sh', '-c', "git add -u && git commit -m '${commitMessage}'"
         }
     }
 }
