@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.subsystem.Targeter
 import org.firstinspires.ftc.teamcode.subsystem.Turret
 
 class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, val hardwareMap: HardwareMap, val isRed: Boolean) {
+    private val bulkCache = BulkCache(hardwareMap)
     private val follower: Follower = Constants.create(hardwareMap)
     private val turret: Turret = Turret(hardwareMap)
     private val targeter: Targeter = Targeter(follower, isRed)
@@ -38,6 +39,7 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
     }
 
     fun update() {
+        bulkCache.clear()
 
         // Backup button to run feeder regardless if the atSpeed fails
         if (operatorGamepad.left_trigger > 0.5) {
