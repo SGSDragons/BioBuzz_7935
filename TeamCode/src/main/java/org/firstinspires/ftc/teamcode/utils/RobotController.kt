@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.Gamepad
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.teamcode.commands.DriverCommands
 import org.firstinspires.ftc.teamcode.pedro.Constants
+import org.firstinspires.ftc.teamcode.pedro.Localization
 import org.firstinspires.ftc.teamcode.subsystem.Flywheel
 import org.firstinspires.ftc.teamcode.subsystem.IntakeFeeder
 import org.firstinspires.ftc.teamcode.subsystem.Ramp
@@ -26,6 +27,14 @@ class RobotController(val driverGamepad: Gamepad, val operatorGamepad: Gamepad, 
 
     fun setPose(x: Double, y: Double, headingDegrees: Double) {
         follower.localizer.setPose(Pose(x, y, Math.toRadians(headingDegrees)))
+    }
+
+    fun setPose(pose: Pose) {
+        follower.localizer.setPose(pose)
+    }
+
+    fun setToPrevPose() {
+        follower.localizer.setPose(Localization.prevPose)
     }
 
     fun update() {
