@@ -80,4 +80,6 @@ lint/outputs/
 lint/tmp/
 # lint/reports/
 /.kotlin/
+.kotlin/
+.kotlin/sessions/kotlin-compiler-3186894142198926423.salive
 /.kotlin/sessions/
