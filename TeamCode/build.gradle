@@ -35,14 +35,49 @@ android {
         }
         jniLibs.useLegacyPackaging true
     }
-
-    sourceSets {
-        main {
-            resources.srcDir 'src/main/java'
-        }
-    }
 }
 
 dependencies {
     implementation project(':FtcRobotController')
+}
+
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+tasks.register('gitAutoCommit', Exec) {
+    workingDir rootDir
+
+    // Check if installDebug was requested
+    def isInstallDebugRequested = gradle.startParameter.taskNames.any { task ->
+        task.equalsIgnoreCase(':TeamCode:installDebug') || task.equalsIgnoreCase('installDebug')
+    }
+
+    onlyIf {
+        isInstallDebugRequested
+    }
+
+    // Generate timestamp dynamically at execution time
+    notCompatibleWithConfigurationCache("Generates dynamic timestamp and checks robot connection")
+
+    ignoreExitValue = true
+
+    doFirst {
+        def formatter = DateTimeFormatter.ofPattern('EEE, MMM d, HH:mm', Locale.ENGLISH)
+        def timestamp = LocalDateTime.now().format(formatter)
+        def commitMessage = "Robot ${timestamp}"
+
+        if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+            commandLine 'cmd', '/c', "git add -u && git commit -m \"${commitMessage}\""
+        } else {
+            commandLine 'sh', '-c', "git add -u && git commit -m '${commitMessage}'"
+        }
+    }
+}
+
+// Attach to installDebug instead of assembleDebug
+tasks.matching { it.name == 'installDebug' }.configureEach {
+    finalizedBy 'gitAutoCommit'
 }

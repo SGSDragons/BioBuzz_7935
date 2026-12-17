@@ -2,7 +2,8 @@ package org.firstinspires.ftc.teamcode.opmode
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import org.firstinspires.ftc.teamcode.subsystem.RobotController
+import org.firstinspires.ftc.teamcode.pedro.Localization
+import org.firstinspires.ftc.teamcode.utils.RobotController
 
 @TeleOp(name = "Blue TeleOp 1")
 class TeleOpBlue1: OpMode() {
@@ -11,11 +12,10 @@ class TeleOpBlue1: OpMode() {
 
     override fun init() {
         robotController = RobotController(gamepad1, gamepad2, hardwareMap, false)
+        robotController.setToPrevPose()
     }
 
-    override fun start() {
-        robotController.setPose(132.82, 29.74, 180.0)
-    }
+    override fun start() { }
 
     override fun loop() {
         robotController.update()

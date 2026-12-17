@@ -1,11 +1,16 @@
-package org.firstinspires.ftc.teamcode.pedro
+package org.firstinspires.ftc.teamcode.utils
 
+import android.content.Context
 import com.pedropathing.api.Paths
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.FileNotFoundException
+import java.util.Collections
+import java.util.WeakHashMap
+import kotlin.collections.iterator
 
 /**
  * Loads a Pedro Pathing visualizer export at runtime.
@@ -42,7 +47,7 @@ import org.json.JSONObject
 object PointArrayLoader {
 
     /** Classpath directory (package path) that path files are read from. */
-    const val RESOURCE_DIR = "org/firstinspires/ftc/teamcode/pedro/paths"
+    const val ASSETS_DIR = "routes"
 
     /** Wait info that travels with a built Path. */
     class Waits(
@@ -56,7 +61,7 @@ object PointArrayLoader {
 
     // Every Path built by Step.path() is remembered here so goto(path) can look its waits up.
     // Weak keys: entries disappear when the Path is garbage collected.
-    private val waitsByPath = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Path, Waits>())
+    private val waitsByPath = Collections.synchronizedMap(WeakHashMap<Path, Waits>())
 
     /** The path's OWN waits (not its group's), or null if it wasn't built by this loader. */
     fun waitsFor(path: Path): Waits? = waitsByPath[path]
@@ -130,41 +135,40 @@ object PointArrayLoader {
         val waitBeforeName: String,
         val waitAfterName: String,
     ) {
-        private val members = ArrayList<Step>()
-
         internal fun add(step: Step) {
-            members += step
+            steps += step
         }
 
         /** The group's paths, in sequence order. */
-        val steps: List<Step> get() = members
+        val steps: List<Step>
+            field = ArrayList<Step>()
 
-        val size: Int get() = members.size
+        val size: Int get() = steps.size
 
         /** Names of the group's named paths. */
-        val names: List<String> get() = members.map { it.name }.filter { it.isNotEmpty() }
+        val names: List<String> get() = steps.map { it.name }.filter { it.isNotEmpty() }
 
         operator fun get(index: Int): Step =
-            members.getOrNull(index)
-                ?: error("Group '$name' has no path #$index (it has ${members.size})")
+            steps.getOrNull(index)
+                ?: error("Group '$name' has no path #$index (it has ${steps.size})")
 
         operator fun get(name: String): Step =
-            members.firstOrNull { it.name == name }
+            steps.firstOrNull { it.name == name }
                 ?: error("Group '${this.name}' has no path named '$name'. Its paths: ${names.ifEmpty { listOf("(none)") }}")
 
         fun path(index: Int): Path = get(index).path()
         fun path(name: String): Path = get(name).path()
 
-        /** All of the group's paths, as functions. */
-        val paths: Array<() -> Path> get() = Array(members.size) { members[it]::path }
+        /** All the group's paths, as functions. */
+        val paths: Array<() -> Path> get() = Array(steps.size) { steps[it]::path }
 
         /** Apply a modifier to every path in this group. */
         fun customize(block: (Path) -> Path): Group {
-            members.forEach { it.customizeGroupLevel(block) }
+            steps.forEach { it.customizeGroupLevel(block) }
             return this
         }
 
-        override fun toString() = if (name.isEmpty()) "group(${members.size} paths)" else "group '$name'"
+        override fun toString() = if (name.isEmpty()) "group(${steps.size} paths)" else "group '$name'"
     }
 
     class Loaded(
@@ -249,8 +253,8 @@ object PointArrayLoader {
         val paths: Array<() -> Path> get() = Array(steps.size) { steps[it]::path }
     }
 
-    fun load(fileName: String, poseFactory: PoseFactory): Loaded {
-        val root = JSONObject(readResource(fileName))
+    fun load(fileName: String, poseFactory: PoseFactory, context: Context): Loaded {
+        val root = JSONObject(readAsset(context, fileName))
         val warnings = ArrayList<String>()
 
         // 1. Flatten `lines`: every atomic path by id (including those inside compound
@@ -416,13 +420,23 @@ object PointArrayLoader {
         return Loaded(startPose, steps, warnings, groups.values.toList())
     }
 
-    private fun readResource(fileName: String): String {
-        val loader = PointArrayLoader::class.java.classLoader
-        val stream = loader?.getResourceAsStream("$RESOURCE_DIR/$fileName")
-            ?: loader?.getResourceAsStream("$RESOURCE_DIR/$fileName.pp.json")
-            ?: loader?.getResourceAsStream("$RESOURCE_DIR/$fileName.json")
-            ?: loader?.getResourceAsStream("$RESOURCE_DIR/$fileName.pp")
-            ?: error("Path file not found on classpath: $RESOURCE_DIR/$fileName")
-        return stream.bufferedReader().use { it.readText() }
+    private fun readAsset(context: Context, fileName: String): String {
+        val candidates = listOf(
+            "$ASSETS_DIR/$fileName.pp.json",
+            "$ASSETS_DIR/$fileName.json",
+            "$ASSETS_DIR/$fileName",
+            "$ASSETS_DIR/$fileName.pp"
+        )
+
+        for (path in candidates) {
+            try {
+                return context.assets.open(path).bufferedReader().use { it.readText() }
+            } catch (_: FileNotFoundException) {
+                //
+            }
+        }
+
+        error("Path file not found in assets: $ASSETS_DIR/$fileName")
     }
+
 }

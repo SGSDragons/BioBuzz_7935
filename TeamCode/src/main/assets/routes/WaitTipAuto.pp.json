@@ -1,12 +1,12 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-12-12T00:40:38.423Z",
+  "timestamp": "2026-12-12T21:34:10.883Z",
   "startPoint": {
     "x": 58.49705882352941,
     "y": 133.546568627451,
-    "headingDeg": 90,
+    "name": "Wait Tip Auto",
     "locked": false,
-    "name": "Wait Tip Auto"
+    "headingDeg": 90
   },
   "lines": [
     {
@@ -20,8 +20,8 @@
       "waitAfterName": "",
       "kind": "atomic",
       "endPoint": {
-        "x": 48.84411764705883,
-        "y": 112.43774509803922
+        "x": 47.069822976212436,
+        "y": 111.90545466626618
       },
       "controlPoints": [
         {
@@ -52,8 +52,15 @@
       }
     },
     {
-      "kind": "atomic",
       "id": "line-mxjooppy-jn3l4t",
+      "color": "#4e79a7",
+      "name": "Load",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
       "endPoint": {
         "x": 46.70551665974774,
         "y": 129.380528628378
@@ -79,18 +86,18 @@
             }
           ]
         }
-      },
-      "color": "#4e79a7",
+      }
+    },
+    {
+      "id": "line-mxjoptvc-po6oc9",
+      "color": "#9c755f",
+      "name": "Backup",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
       "waitAfterName": "",
-      "name": "Load"
-    },
-    {
       "kind": "atomic",
-      "id": "line-mxjoptvc-po6oc9",
       "endPoint": {
         "x": 46.96885455834263,
         "y": 112.16608236063196
@@ -116,23 +123,28 @@
             }
           ]
         }
-      },
-      "color": "#9c755f",
+      }
+    },
+    {
+      "id": "line-mxjoqns1-n3n0bb",
+      "color": "#e15759",
+      "name": "Park",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
       "waitAfterName": "",
-      "name": "Backup"
-    },
-    {
       "kind": "atomic",
-      "id": "line-mxjoqns1-n3n0bb",
       "endPoint": {
         "x": 7.867075609500562,
         "y": 115.8113104918489
       },
-      "controlPoints": [],
+      "controlPoints": [
+        {
+          "x": 70.5953024889075,
+          "y": 93.26636104212659
+        }
+      ],
       "heading": {
         "type": "linear",
         "reverse": true,
@@ -153,14 +165,7 @@
             }
           ]
         }
-      },
-      "color": "#e15759",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "name": "Park"
+      }
     }
   ],
   "shapes": [
